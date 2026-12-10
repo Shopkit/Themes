@@ -132,10 +132,10 @@ Description: Contact Page
 				<input type="email" name="email" id="email" class="span5" placeholder="{{ 'lang.storefront.form.email.placeholder'|t }}" value="{{ store.page.contact.form.email|default(user.email) }}" required>
 
 				<label for="subject">{{ 'lang.storefront.form.subject.label'|t }} <small class="muted">(*)</small></label>
-				<input type="text" name="subject" id="subject" class="span5" placeholder="{{ 'lang.storefront.form.subject.placeholder'|t }}" value="{{ store.page.contact.form.subject|default(get.p) }}" required>
+				<input type="text" name="subject" id="subject" class="span5" placeholder="{{ 'lang.storefront.form.subject.placeholder'|t }}" value="{{ store.page.contact.form.subject|default(get.p)|e }}" required>
 
 				<label for="message">{{ 'lang.storefront.form.message.label'|t }} <small class="muted">(*)</small></label>
-				<textarea rows="6" class="span5" id="message" name="message" required>{% if not events.contact_form_success %}{{ get.p ? 'lang.storefront.contact.contact_form.message.default'|t([get.p]) }}{% endif %}</textarea>
+				<textarea rows="6" class="span5" id="message" name="message" required>{% if not events.contact_form_success %}{{ get.p ? 'lang.storefront.contact.contact_form.message.default'|t([get.p])|e }}{% endif %}</textarea>
 
 				{% if store.settings.cart.page_terms or store.settings.cart.page_privacy %}
 					<div class="checkbox">

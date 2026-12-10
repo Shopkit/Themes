@@ -44,13 +44,13 @@ Description: Login page
                             <p class="desc">{{ 'lang.storefront.signin.login.text'|t }}</p>
                         </div>
                         <div class="login-register-form">
-                            {{ form_open(site_url('signin/post') ~ (get.next ? '?next=' ~ get.next), { 'method' : 'post', 'class' : 'shopkit-auth-form shopkit-auth-form-login ignore-ajax' }) }}
+                            {{ form_open(site_url('signin/post') ~ (get.next ? '?next=' ~ get.next|url_encode), { 'method' : 'post', 'class' : 'shopkit-auth-form shopkit-auth-form-login ignore-ajax' }) }}
                                 <div class="row">
                                     <div class="col-sm-12 margin-bottom-sm">
-                                        <input type="email" name="shopkit-auth-email" id="shopkit-auth-email" placeholder="{{ 'lang.storefront.form.email.placeholder'|t }}" class="form-control" required>
+                                        <input type="email" name="shopkit-auth-email" id="shopkit-auth-email" autocomplete="email" placeholder="{{ 'lang.storefront.form.email.placeholder'|t }}" class="form-control" required>
                                     </div>
                                     <div class="col-sm-12 margin-bottom-sm">
-                                        <input type="password" name="shopkit-auth-password" id="shopkit-auth-password" placeholder="{{ 'lang.storefront.form.password.label'|t }}" class="form-control" required>
+                                        <input type="password" name="shopkit-auth-password" id="shopkit-auth-password" autocomplete="current-password" placeholder="{{ 'lang.storefront.form.password.label'|t }}" class="form-control" required>
                                     </div>
 
                                     <div class="col-sm-12 margin-bottom">
@@ -66,7 +66,7 @@ Description: Login page
                             {{ form_open(site_url('signin/recover_password'), { 'method' : 'post', 'class' : 'shopkit-auth-form shopkit-auth-form-recover ignore-ajax hidden' }) }}
                                 <div class="row">
                                     <div class="col-sm-12 margin-bottom-sm">
-                                        <input type="email" name="shopkit-auth-email" id="shopkit-auth-email-recover" placeholder="{{ 'lang.storefront.form.email.placeholder'|t }}" class="form-control">
+                                        <input type="email" name="shopkit-auth-email" id="shopkit-auth-email-recover" autocomplete="email" placeholder="{{ 'lang.storefront.form.email.placeholder'|t }}" class="form-control">
                                     </div>
                                     <div class="col-sm-12 margin-bottom-sm">
                                         <div class="g-recaptcha" id="g_recaptcha_signup"></div>

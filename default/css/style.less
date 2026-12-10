@@ -1281,6 +1281,12 @@ header {
 	}
 }
 
+.newsletter > input[type="text"],
+.newsletter > input[type="email"] {
+	width: 100%;
+	box-sizing: border-box;
+}
+
 .payment-logos {
 	text-align: center;
 	margin-top: 25px;
@@ -2814,6 +2820,7 @@ body:not(.font-awesome-5):not(.remixicon-line):not(.remixicon-fill) {
 	}
 	.payment-method-multibanco,
 	.payment-method-mbway,
+	.payment-method-bizum,
 	.payment-method-klarna,
 	.payment-method-payshop {
 		.list-radio-logo img {
@@ -3837,6 +3844,16 @@ a.label-outline:hover {
         visibility: hidden;
     }
 }
+.brands-block .product-media-wrapper,
+.section-home-brands .product-media-wrapper {
+    height: calc(var(--brands_height) * 1px);
+}
+
+.brands-block .product-hover-video,
+.section-home-brands .product-hover-video {
+    object-fit: contain;
+}
+
 
 /* Helpers */
 
@@ -4687,10 +4704,44 @@ a {
     }
 }
 
+// Quantity tiers
+.quantity-tiers-table {
+    margin-bottom: 10px;
+
+    .table {
+        margin-bottom: 0;
+    }
+
+    .quantity-tier-row.active {
+        font-weight: 600;
+        background-color: fade(@basecolor, 8%);
+    }
+}
+
 .energy-label-link.energy-label-link-card img {
     display: inline-block;
     width: auto;
     height: 14px;
     vertical-align: unset;
     margin-right: 5px;
+}
+
+.product-guarantee-labels {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.guarantee-label img {
+    width: auto;
+    height: 30px;
+}
+
+.guarantee-label-checkout img {
+    height: 24px;
+}
+
+.table-cart .guarantee-label-checkout img {
+    width: auto !important;
+    height: 24px !important;
 }

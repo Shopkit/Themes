@@ -17,8 +17,8 @@ Description: Brands list page
 		<ul class="unstyled brands-list">
 
 			{% for brand in brands %}
-				<li class="brand-id-{{ brand.id }}">
-					<img src="{{ brand.image.square }}" alt="{{ brand.image.alt ? brand.image.alt : brand.title }}" title="{{ brand.title }}">
+				<li class="brand-id-{{ brand.id }} {{ brand.image.video_url ? 'has-video' : '' }}">
+					{{ generic_macros.media_image(brand.image, brand.image.square, brand.title) }}
 					<div class="description">
 						<h2><a href="{{ brand.url }}">{{ brand.title }}</a></h2>
 

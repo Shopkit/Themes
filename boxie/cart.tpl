@@ -81,6 +81,7 @@ Description: Shopping cart page
 
                                                         <div class="unit-price text-muted small">{{ 'lang.storefront.cart.product.unit_price.label'|t }} <span class="semi-bold">{{ item.price | money_with_sign }}</span></div>
 
+
                                                         {% if item.extras %}
                                                             <div class="items-extra-wrapper">
                                                                 <a href="#item-extra-{{ item.item_id }}" class=" margin-top-xxs inline-block small" data-toggle="collapse">{{ item.extras|length }} {{ item.extras|length > 1 ? 'lang.storefront.product.extra_options.plural.label'|t : 'lang.storefront.product.extra_options.singular.label'|t }} <span class="text-muted">({{ item.subtotal_extras > 0 ? item.subtotal_extras | money_with_sign : 'lang.storefront.cart.order_summary.shipping_total.free'|t }})</span> {{ icons('angle-down') }}</a>
@@ -117,7 +118,7 @@ Description: Shopping cart page
                                                                 {{ icons('angle-left') }}
                                                             </button>
 
-                                                            <input class="counter-input input-qtd js-counter-input" type="text" value="{{ item.qty }}" size="3" min="{{ (item.has_extra_options ?? item.extras) ? 1 : (effective_min_qty ?: 1) }}" {% if effective_max_qty %} max="{{ effective_max_qty }}" {% endif %} name="qtd[{{ item.item_id }}]" id="qty-{{ item.item_id }}" {% if item.stock_sold_single %} data-toggle="tooltip" data-placement="top" title="{{ 'lang.storefront.cart.product_limit.tooltip'|t }}" readonly {% endif %}>
+                                                            <input class="counter-input input-qtd js-counter-input" type="text" value="{{ item.qty }}" size="3" min="{{ ((item.has_extra_options ?? item.extras) and not item.min_quantity_enforce_extras) ? 1 : (effective_min_qty ?: 1) }}" {% if effective_max_qty %} max="{{ effective_max_qty }}" {% endif %} name="qtd[{{ item.item_id }}]" id="qty-{{ item.item_id }}" {% if item.stock_sold_single %} data-toggle="tooltip" data-placement="top" title="{{ 'lang.storefront.cart.product_limit.tooltip'|t }}" readonly {% endif %}>
 
                                                             <button class="counter-btn counter-btn_plus js-counter-plus" type="button">
                                                                 {{ icons('angle-right') }}
@@ -176,7 +177,14 @@ Description: Shopping cart page
                                                         {{ icons('angle-left') }}
                                                     </button>
 
-                                                    <input class="counter-input input-qtd js-counter-input" type="text" value="{{ item.qty }}" size="3" name="qtd[{{ item.item_id }}]" id="qty-{{ item.item_id }}" {% if item.stock_sold_single %} data-toggle="tooltip" data-placement="top" title="{{ 'lang.storefront.cart.product_limit.tooltip'|t }}" readonly {% endif %}>
+                                                    {% if user.wholesale is same as(true) %}
+                                                        {% set effective_min_qty = item.min_quantity_wholesale ?? (item.wholesale ? null : item.min_quantity) %}
+                                                        {% set effective_max_qty = item.max_quantity_wholesale ?? (item.wholesale ? null : item.max_quantity) %}
+                                                    {% else %}
+                                                        {% set effective_min_qty = item.min_quantity %}
+                                                        {% set effective_max_qty = item.max_quantity %}
+                                                    {% endif %}
+                                                    <input class="counter-input input-qtd js-counter-input" type="text" value="{{ item.qty }}" size="3" min="{{ ((item.has_extra_options ?? item.extras) and not item.min_quantity_enforce_extras) ? 1 : (effective_min_qty ?: 1) }}" {% if effective_max_qty %} max="{{ effective_max_qty }}" {% endif %} name="qtd[{{ item.item_id }}]" id="qty-{{ item.item_id }}" {% if item.stock_sold_single %} data-toggle="tooltip" data-placement="top" title="{{ 'lang.storefront.cart.product_limit.tooltip'|t }}" readonly {% endif %}>
 
                                                     <button class="counter-btn counter-btn_plus js-counter-plus" type="button">
                                                         {{ icons('angle-right') }}

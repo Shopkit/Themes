@@ -45,7 +45,7 @@ Description: Wishlist account page
                                                     </div>
                                                     <div class="item-control">
                                                         <a href="{{ product.remove_wishlist_url }}" class="small item-add" title="{{ 'lang.storefront.layout.button.remove'|t }}">{{ icons('trash-alt') }}</a> &nbsp;
-                                                        <a href="{{ product.add_cart_url }}" class="small item-remove" title="{{ 'lang.storefront.layout.button.add_to_cart'|t }}">{{ icons('shopping-bag') }}</a>
+                                                        <a href="{{ product.add_cart_url }}" rel="nofollow" class="small item-remove" title="{{ 'lang.storefront.layout.button.add_to_cart'|t }}">{{ icons('shopping-bag') }}</a>
 
                                                     </div>
                                                 </div>

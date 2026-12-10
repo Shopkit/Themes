@@ -170,11 +170,11 @@ Description: Contact Page
                             </div>
                             <div class="form-group">
                                 <label for="subject">{{ 'lang.storefront.form.subject.label'|t }}</label>
-                                <input class="form-control" type="text" name="subject" id="subject" placeholder="{{ 'lang.storefront.form.subject.placeholder'|t }}" value="{{ store.page.contact.form.subject|default(get.p) }}" required>
+                                <input class="form-control" type="text" name="subject" id="subject" placeholder="{{ 'lang.storefront.form.subject.placeholder'|t }}" value="{{ store.page.contact.form.subject|default(get.p)|e }}" required>
                             </div>
                             <div class="form-group">
                                 <label for="message">{{ 'lang.storefront.form.message.label'|t }}</label>
-                                <textarea class="form-control" name="message" id="message" rows="10" required>{% if not events.contact_form_success %}{{ get.p ? 'lang.storefront.contact.contact_form.message.default'|t([get.p]) }}{% endif %}</textarea>
+                                <textarea class="form-control" name="message" id="message" rows="10" required>{% if not events.contact_form_success %}{{ get.p ? 'lang.storefront.contact.contact_form.message.default'|t([get.p])|e }}{% endif %}</textarea>
                             </div>
 
                             {% if store.settings.cart.page_terms or store.settings.cart.page_privacy %}

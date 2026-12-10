@@ -33,12 +33,10 @@ Description: Brands list page
                             {% set card_thumbnail_type = store.theme_options.catalog_thumbail_type == 'square' ? 'square' : 'thumb' %}
                             {% for brand in brands %}
                                 <div class="col">
-                                    <div class="brand brand-id-{{ brand.id }} {{ card_hover_effect }}">
+                                    <div class="brand brand-id-{{ brand.id }} {{ card_hover_effect }} {{ brand.image.video_url ? 'has-video' : '' }}">
                                         <div class="{{ store.theme_options.card_shadow }}">
                                             <div class="brand-view">
-                                                <a class="brand-preview" href="{{ brand.url }}">
-                                                    <img class="brand-pic lazy" src="{{ assets_url('assets/store/img/no-img.png') }}" data-src="{{ brand.image[card_thumbnail_type] }}" alt="{{ brand.image.alt ? brand.image.alt : brand.title }}" title="{{ brand.title }}" />
-                                                </a>
+                                                <a class="brand-preview" href="{{ brand.url }}">{{ generic_macros.media_image(brand.image, brand.image[card_thumbnail_type], brand.title, 'brand-pic lazy', 'data-src') }}</a>
                                                 <a class="brand-btn btn btn-primary btn-link {{ store.theme_options.button_primary_shadow }}" data-href="{{ brand.url }}">{{ 'lang.storefront.macros.button.explore'|t }}</a>
                                             </div>
                                             <a class="brand-name" href="{{ brand.url }}">{{ brand.title }}</a>

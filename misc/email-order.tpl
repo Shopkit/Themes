@@ -235,7 +235,7 @@
 												{% if show_logo == true and logo_img_url %}
 													<a href="{{ store.url }}"><img src="{{ logo_img_url }}" height="60" alt="{{ store.name }}" title="{{ store.name }}" border="0" style="height:60px;"/></a>
 												{% else %}
-													<a href="{{ store.url }}" style="font-size:40px; color: #666; text-decoration: none;">{{ store.name }}</a>
+													<a href="{{ store.url }}" style="font-size:40px; line-height:130%; color: #666; text-decoration: none;">{{ store.name }}</a>
 												{% endif %}
 											</td>
 										</tr>
@@ -254,7 +254,7 @@
 											<td bgcolor="#ffffff" style="border-radius:5px;">
 												<div style="border-radius:5px;">
 
-													{% if order.paid == true and store.order_paid_default_status == order.status %}
+													{% if order.paid == true and store.order_paid_default_status == order.status and order.payment.type %}
 														{% set have_top_bar = true %}
 														<div style="background-color:#8dc059;border-top-left-radius: 5px;border-top-right-radius: 5px;">
 															<table bgcolor="#8dc059" width="100%" border="0" cellpadding="0" cellspacing="0" style="width:100% !important;border-top-left-radius: 5px;border-top-right-radius: 5px;">
@@ -631,6 +631,11 @@
 																					{% set payment_info = order.payment.data.phone ? '<p style="margin:0 0 0 0; line-height:20px;">' ~ 'lang.storefront.form.cellphone.label'|t ~ ': <strong>' ~ order.payment.data.phone ~ '</strong></p>' : null %}
 																					{% set payment_data = '<p style="color:#999999;line-height:18px;font-size:12px;margin:5px 0 5px 0">' ~ store.payments.mbway.message|nl2br ~ '</p>' %}
 
+																				{% elseif order.payment.type == 'bizum' %}
+																					{% set payment_img = store.payments.bizum.image %}
+																					{% set payment_info = order.payment.data.phone ? '<p style="margin:0 0 0 0; line-height:20px;">' ~ 'lang.storefront.form.cellphone.label'|t ~ ': <strong>' ~ order.payment.data.phone ~ '</strong></p>' : null %}
+																					{% set payment_data = '<p style="color:#999999;line-height:18px;font-size:12px;margin:5px 0 5px 0">' ~ store.payments.bizum.message|nl2br ~ '</p>' %}
+
 																				{% elseif order.payment.type == 'paypal' %}
 																					{% set payment_img = store.payments.paypal.image %}
 																					{% set payment_data = '<p style="color:#999999;line-height:18px;font-size:12px;margin:5px 0 5px 0">' ~ store.payments.paypal.message|nl2br ~ '</p>' %}
@@ -689,7 +694,7 @@
 																					<tr>
 																						<td colspan="3">
 
-																							{% if order.paid == false and order.status_alias != 'canceled' %}
+																							{% if order.total > 0 and order.payment.type and order.paid == false and order.status_alias != 'canceled' %}
 																								{% if order.payment.type == 'multibanco' and not order.payment.data.reference %}
 																									<p><small>{{ 'lang.storefront.order.payment.multibanco.error_message'|t }} <a href="{{ store.url ~ 'order/payment/' ~ order.hash }}">{{ 'lang.email.order.payments.try_again'|t }}</a></small></p>
 																								{% else %}

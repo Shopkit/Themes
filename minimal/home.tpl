@@ -119,8 +119,8 @@ Description: Home Page
 				<h3>{{ 'lang.storefront.home.block.brands.title'|t }}</h3>
 				<div class="row">
 					{% for brand in brands %}
-						<div class="col-xs-2">
-							<a href="{{ brand.url }}" class="img-frame"><img src="{{ brand.image.thumb }}" alt="{{ brand.image.alt ? brand.image.alt : brand.title }}" title="{{ brand.title }}"></a>
+						<div class="col-xs-2 brand {{ brand.image.video_url ? 'has-video' : '' }}">
+							<a href="{{ brand.url }}" class="img-frame">{{ generic_macros.media_image(brand.image, brand.image.thumb, brand.title, '', 'src', '', '', true) }}</a>
 						</div>
 					{% endfor %}
 				</div>

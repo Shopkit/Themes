@@ -371,12 +371,25 @@
                     $('a.show-all-payments').removeClass('hide');
                 }
 
+                var preselect_method = (location.search.match(/[?&]payment=([^&]+)/) || [])[1];
+                if (preselect_method) {
+                    var $preselect_payment = $('input[name="pagamento"]').filter(function() { return this.value === preselect_method; }).prop('checked', true);
+
+                    if (!$preselect_payment.length) {
+                        $('.payment-methods ul li').removeClass('hide');
+                        $('a.show-all-payments').remove();
+                    } else if (preselect_method !== 'wallets') {
+                        $('.payment-methods').addClass('payment-preselected');
+                    }
+                }
+
                 $('#form-payment').submit(function() {
                     $('body').css({ 'cursor': 'wait' });
                     $(this).find('button').prop('disabled', true);
                 });
 
                 $(document).on('click', 'a.show-all-payments', function(event) {
+                    $('.payment-methods').removeClass('payment-preselected');
                     $('.payment-methods ul li').removeClass('hide');
                     $(this).remove();
 

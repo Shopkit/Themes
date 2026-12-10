@@ -71,6 +71,15 @@ Description: Confirm order page
 												<h4 class="normal margin-top-0 margin-bottom-xxs"><a href="{{ item.product_url }}">{{ item.title }}</a></h4>
 
                                                 <div class="unit-price text-muted small">{{ 'lang.storefront.cart.product.unit_price.label'|t }} <span class="semi-bold">{{ item.price | money_with_sign }}</span></div>
+                                                {% if item.guarantee %}
+                                                    <div class="margin-top-0 small">
+                                                        {% if item.guarantee.garan %}
+                                                            {{ generic_macros.guarantee_label(item.guarantee, 'guarantee-product-' ~ item.product_id, true) }}
+                                                        {% else %}
+                                                            {{ generic_macros.guarantee_commercial(item.guarantee) }}
+                                                        {% endif %}
+                                                    </div>
+                                                {% endif %}
 
                                                 {% if item.extras %}
                                                     <div class="items-extra-wrapper">
@@ -98,7 +107,12 @@ Description: Confirm order page
 									{% endfor %}
 
 								</tbody>
-							</table>
+							<tfoot>
+                    {% if store.settings.guarantee_info_active %}
+                        <tr><td colspan="4"><small><a href="#guarantee-information-modal" data-toggle="modal" class="text-underline">{{ 'lang.storefront.guarantee.title'|t }}</a></small></td></tr>
+                    {% endif %}
+                </tfoot>
+            </table>
 						</div>
 
 						<div class="mobile-cart well-featured {{ store.theme_options.well_featured_shadow }} margin-bottom visible-xs">
@@ -113,6 +127,15 @@ Description: Confirm order page
                                             <div class="cart-item-title">
                                                 <a href="{{ item.product_url }}" class="semi-bold"><h6>{{ item.title }}</h6></a>
                                                 <div class="unit-price text-muted small">{{ 'lang.storefront.cart.product.unit_price.label'|t }} <span class="semi-bold">{{ item.price | money_with_sign }}</span></div>
+                                                {% if item.guarantee %}
+                                                    <div class="margin-top-0 small">
+                                                        {% if item.guarantee.garan %}
+                                                            {{ generic_macros.guarantee_label(item.guarantee, 'guarantee-product-' ~ item.product_id, true) }}
+                                                        {% else %}
+                                                            {{ generic_macros.guarantee_commercial(item.guarantee) }}
+                                                        {% endif %}
+                                                    </div>
+                                                {% endif %}
                                             </div>
                                         </div>
                                     </div>
@@ -148,23 +171,35 @@ Description: Confirm order page
                                     </div>
                                 </div>
                             {% endfor %}
+                            {% if store.settings.guarantee_info_active %}
+                                <div class="cart-item"><small><a href="#guarantee-information-modal" data-toggle="modal" class="text-underline">{{ 'lang.storefront.guarantee.title'|t }}</a></small></div>
+                            {% endif %}
                         </div>
 
-						<div class="row word-break">
-							<div class="col-sm-6">
-								<h3>{{ 'lang.storefront.order.payment.title'|t }}</h3>
-								<p>{{ user.payment_method.title }}</p>
-							</div>
-							<div class="visible-xs margin-bottom"></div>
-							<div class="col-sm-6">
+						{% if user.payment_method or user.shipping_method %}
+							<div class="row word-break">
+								{% if user.payment_method %}
+									<div class="col-sm-6">
+										<h3>{{ 'lang.storefront.order.payment.title'|t }}</h3>
+										<p>{{ user.payment_method.title }}</p>
+										{% if user.payment == 'pick_up' and user.pick_up_location %}
+											<p><strong>{{ 'lang.storefront.order.pick_up_address'|t }}</strong><br>{{ user.pick_up_location.name }}<br>{{ user.pick_up_location.address }} {{ user.pick_up_location.address_extra }}<br>{{ user.pick_up_location.zip_code }} {{ user.pick_up_location.city }}<br>{{ user.pick_up_location.country }}</p>
+										{% endif %}
+									</div>
+								{% endif %}
+								{% if user.payment_method and user.shipping_method %}
+									<div class="visible-xs margin-bottom"></div>
+								{% endif %}
 								{% if user.shipping_method %}
-									<h3>{{ 'lang.storefront.order.shipment'|t }}</h3>
-									<p>{{ user.shipping_method.title }}</p>
+									<div class="col-sm-6">
+										<h3>{{ 'lang.storefront.order.shipment'|t }}</h3>
+										<p>{{ user.shipping_method.title }}</p>
+									</div>
 								{% endif %}
 							</div>
-						</div>
+						{% endif %}
 
-						<div class="row">
+						<div class="row margin-top">
 							<div class="col-sm-6">
 								<h3>{{ 'lang.storefront.cart.checkout.client.title'|t }}</h3>
 								{{ user.email }}<br>
@@ -177,7 +212,7 @@ Description: Confirm order page
 							</div>
 						</div>
 
-						<div class="confirm-data word-break">
+						<div class="confirm-data margin-top word-break">
 							<div class="row">
 								{% if not cart.is_digital %}
 									<div class="col-sm-6">
@@ -271,7 +306,7 @@ Description: Confirm order page
 								{% endif %}
 
 								<dt>{{ 'lang.storefront.cart.order_summary.shipping.title'|t }}</dt>
-								<dd class="text-dark price">{{ cart.shipping_methods ? (user.shipping_method ? (cart.coupon.type == 'shipping' or cart.total_shipping == 0 ? 'lang.storefront.cart.order_summary.shipping_total.free'|t : cart.total_shipping | money_with_sign) : 'n/a') : cart.total_shipping | money_with_sign }}</dd>
+								<dd class="text-dark price">{{ cart.shipping_methods ? (user.shipping_method ? (cart.coupon.type == 'shipping' or cart.total_shipping == 0 ? 'lang.storefront.cart.order_summary.shipping_total.free'|t : cart.total_shipping | money_with_sign) : (user.payment == 'pick_up' ? 'lang.storefront.cart.order_summary.shipping_total.free'|t : 'n/a')) : cart.total_shipping | money_with_sign }}</dd>
 
 								{% if cart.total_payment %}
 									<div class="flex">
@@ -330,5 +365,16 @@ Description: Confirm order page
 		{% endif %}
 
 	</div>
+
+    {% set guarantee_product_ids = [] %}
+    {% for item in cart.items %}
+        {% if item.guarantee.garan and item.product_id not in guarantee_product_ids %}
+            {{ generic_macros.guarantee_modal('guarantee-product-' ~ item.product_id, item.guarantee.label_url) }}
+            {% set guarantee_product_ids = guarantee_product_ids|merge([item.product_id]) %}
+        {% endif %}
+    {% endfor %}
+    {% if store.settings.guarantee_info_active %}
+        {{ generic_macros.guarantee_modal('guarantee-information-modal', cart.has_physical ? store.guarantee_notice_url : null, cart.has_digital) }}
+    {% endif %}
 
 {% endblock %}

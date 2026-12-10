@@ -60,7 +60,7 @@ Description: Payment Page
 								<label for="shipping_method_{{ method.id }}">
 									<div class="list-radio-content">
 										<div class="list-radio-input">
-											<input type="radio" name="envio" id="shipping_method_{{ method.id }}" value="{{ method.id }}" required {% if user.shipping_method.id == method.id %}checked{% endif %}>
+											<input type="radio" name="envio" id="shipping_method_{{ method.id }}" value="{{ method.id }}" {% if user.shipping_method.id == method.id %}checked{% endif %}>
 										</div>
 										<div class="list-radio-description">
 											<div class="shipping-method">
@@ -83,13 +83,13 @@ Description: Payment Page
 
 			{% endif %}
 
-			{% if cart.payments %}
-				<div class="payment-methods">
-					<h4>{{ 'lang.storefront.order.payment.title'|t }}</h4>
-					<br>
-					<ul class="list-group well-featured {{ store.theme_options.well_featured_shadow }}">
+			<div class="payment-methods">
+				<h4>{{ 'lang.storefront.order.payment.title'|t }}</h4>
+				<br>
+				{% if store.payments %}
+					<ul class="list-group well-featured {{ store.theme_options.well_featured_shadow }} {{ cart.total == 0 ? 'hidden' }}">
 
-						{% for payment in cart.payments %}
+						{% for payment in store.payments %}
 							{% if payment.active %}
 
 								{% if user.payment_method %}
@@ -98,7 +98,7 @@ Description: Payment Page
 									{% set active = payment.default ? true : false %}
 								{% endif %}
 
-								<li class="list-group-item list-radio-block payment-method-{{ payment.alias }} {% if active %}list-group-item-active{% endif %}">
+								<li class="list-group-item list-radio-block payment-method-{{ payment.alias }} {% if not cart.payments[payment.alias] %}hidden{% endif %} {% if active %}list-group-item-active{% endif %}">
 									<label for="{{ payment.alias }}">
 										<div class="list-radio-content">
 											<div class="list-radio-input">
@@ -155,8 +155,12 @@ Description: Payment Page
 						{% endfor %}
 
 					</ul>
+				{% endif %}
+
+				<div class="alert alert-error {{ store.theme_options.well_danger_shadow }} {{ cart.total > 0 ? 'hidden' }}">
+					{{ 'lang.storefront.cart.no_payment_required'|t }}
 				</div>
-			{% endif %}
+			</div>
 
 			{% if cart.coupon %}
 				<hr>

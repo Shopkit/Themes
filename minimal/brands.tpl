@@ -25,10 +25,10 @@ Description: Brands list page
 						{% set card_thumbnail_type = store.theme_options.catalog_thumbail_type == 'square' ? 'square' : 'thumb' %}
 						{% for brand in brands %}
 							<div class="col-xs-{{ 12 / mobile_brands_per_row }} col-sm-4 col-md-{{ 12 / brands_per_row }}">
-								<article class="brand brand-id-{{ brand.id }} {{ card_hover_effect }}">
+								<article class="brand brand-id-{{ brand.id }} {{ card_hover_effect }} {{ brand.image.video_url ? 'has-video' : '' }}">
 
 									<div class="{{ store.theme_options.card_shadow }}">
-										<a href="{{ brand.url }}"><img src="{{ assets_url('assets/store/img/no-img.png') }}" data-src="{{ brand.image[card_thumbnail_type] }}" class="img-responsive lazy" alt="{{ brand.image.alt ? brand.image.alt : brand.title }}" title="{{ brand.title }}" width="400" height="400"></a>
+										<a href="{{ brand.url }}">{{ generic_macros.media_image(brand.image, brand.image[card_thumbnail_type], brand.title, 'img-responsive lazy', 'data-src', 400, 400) }}</a>
 
 										<div class="brand-info">
 											<a class="brand-details" href="{{ brand.url }}">

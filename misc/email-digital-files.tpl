@@ -216,6 +216,9 @@
 																			{{ 'lang.storefront.layout.greetings'|t }} {{ email_data.name|first_word }},<br><br>
 																			{{ 'lang.email.digital_files.main_text'|t }} <a href="{{ email_data.order.permalink }}" target="_blank">#{{ email_data.order.id }}</a>.
 																		</p>
+                                                                {% if store.settings.guarantee_info_active %}
+                                                                    <p style="color:#666;font-size:14px;">{{ 'lang.storefront.guarantee.digital'|t }}</p>{# codestyle:ignore inline-css — email HTML requer estilos inline, como o parágrafo vizinho #}
+                                                                {% endif %}
 																	</div>
 																</td>
 															</tr>

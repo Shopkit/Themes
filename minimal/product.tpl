@@ -24,6 +24,14 @@ Description: Product Page
 
 	<div class="{{ layout_container }}">
 
+		<ol class="breadcrumb hidden-xs">
+			<li><a href="{{ site_url() }}">{{ 'lang.storefront.layout.breadcrumb.home'|t }}</a></li>
+			{% if product.categories|first.active %}
+				<li><a href="{{ product.categories|first.url }}">{{ product.categories|first.title }}</a></li>
+			{% endif %}
+			<li class="active">{{ product.title }}</li>
+		</ol>
+
 		<article class="product-detail">
 
 			<div class="big-image-holder">
@@ -46,7 +54,7 @@ Description: Product Page
 								<li class="slide">
 									{% if product.image.video_url %}
 										{# Display video with controls #}
-										<video controls muted autoplay playsinline webkit-playsinline preload="auto" data-autoplay-sound="true" poster="{{ product.image.full }}" class="img-responsive" width="600" aria-label="{{ product.image.alt ? product.image.alt : product_title }}">
+										<video controls muted playsinline webkit-playsinline preload="auto" data-autoplay-sound="true" poster="{{ product.image.full }}" class="img-responsive" width="600" aria-label="{{ product.image.alt ? product.image.alt : product_title }}">
 											<source src="{{ product.image.video_url }}" type="video/mp4">
 											{{ product.image.alt ? product.image.alt : product_title }}
 										</video>
@@ -60,7 +68,7 @@ Description: Product Page
 										<li class="slide">
 											{% if image.video_url %}
 												{# Display video with controls #}
-												<video controls muted autoplay playsinline webkit-playsinline preload="auto" data-autoplay-sound="true" poster="{{ image.full }}" class="img-responsive" width="600" aria-label="{{ image.alt ? image.alt : product_title }}">
+												<video controls muted playsinline webkit-playsinline preload="auto" data-autoplay-sound="true" poster="{{ image.full }}" class="img-responsive" width="600" aria-label="{{ image.alt ? image.alt : product_title }}">
 													<source src="{{ image.video_url }}" type="video/mp4">
 													{{ image.alt ? image.alt : product_title }}
 												</video>
@@ -115,6 +123,10 @@ Description: Product Page
 										<small class="text-muted block">{{ 'lang.storefront.product.wholesale.regular_price'|t }} <span class="data-price-non-wholesale">{{ product.price_non_wholesale | money_with_sign }}</span></small>
 									{% endif %}
 
+									{% if (product.wholesale != true or (product.wholesale == true and not user.wholesale)) and product.quantity_tiers|filter(t => t.wholesale == 0 and t.qty_from == 1) is not empty %}
+										<small class="text-muted block">{{ 'lang.storefront.product.quantity_tiers.regular_price'|t }} {{ (product.tier.price_before_tier ?? product.price) | money_with_sign }}</small>
+									{% endif %}
+
 									{% if product.wholesale != true or (product.wholesale == true and not user.wholesale) %}
 										<small class="text-muted block promo-percentage {% if product.price_promo_percentage == false %}hidden{% endif %}">
 											{{ 'lang.storefront.product.discount_info'|t([ product.price_promo_percentage == true ? product.price_promo_percentage]) }}
@@ -130,13 +142,18 @@ Description: Product Page
 									{% endif %}
 								</div>
 
-								{% if product.eprel.icons and product.eprel.sheet_url %}
-									<p class="margin-top-sm">
+								{% if product.guarantee.garan or (product.eprel.icons and product.eprel.sheet_url) %}
+									<p class="margin-top-sm product-guarantee-labels">
+										{% if product.guarantee.garan %}
+											{{ generic_macros.guarantee_label(product.guarantee, 'product-guarantee-modal') }}
+										{% endif %}
+										{% if product.eprel.icons and product.eprel.sheet_url %}
 										<a href="{{ product.eprel.sheet_url }}" target="_blank" rel="noopener" class="energy-label-link">
 											{% for icon in product.eprel.icons %}
 												<img src="{{ icon }}" alt="{{ 'lang.storefront.layout.product.energy_label.alt'|t }}" title="{{ 'lang.storefront.layout.product.energy_label.alt'|t }}" width="55">
 											{% endfor %}
 										</a>
+										{% endif %}
 									</p>
 								{% endif %}
 							</div>
@@ -162,6 +179,47 @@ Description: Product Page
 						<div class="callout callout-info {{ product.rewards == 0 ? 'hidden' }}">
 							<i class="icon margin-right-xxs">{{ icons('trophy') }}</i>
 							{{ store.settings.rewards.message_product|rewards_message(product.rewards) }}
+						</div>
+					{% endif %}
+
+					{% set wholesale_flag = (user.wholesale is same as(true) and product.wholesale == true) ? 1 : 0 %}
+					{% set effective_max_qty = wholesale_flag == 1
+						? (product.stock.max_quantity_wholesale ?? (product.wholesale == true ? null : product.stock.max_quantity))
+						: product.stock.max_quantity %}
+					{% set active_tiers = [] %}
+					{% for t in product.quantity_tiers %}
+						{% if t.wholesale == wholesale_flag and (effective_max_qty is null or t.qty_from <= effective_max_qty) %}
+							{% set active_tiers = active_tiers|merge([t]) %}
+						{% endif %}
+					{% endfor %}
+					{% if active_tiers is not empty and product_is_vendible %}
+						<div class="quantity-tiers-table {{ product.price_on_request ? 'hidden' }}" data-wholesale-flag="{{ wholesale_flag }}" data-quantity-tiers="{{ active_tiers|json_encode|e('html_attr') }}">
+							<table class="table table-condensed">
+								<thead>
+									<tr>
+										<th>{{ 'lang.storefront.product.quantity_tiers.qty'|t }}</th>
+										<th class="text-right">{{ 'lang.storefront.product.quantity_tiers.discount'|t }}</th>
+										<th class="text-right">{{ 'lang.storefront.product.quantity_tiers.price'|t }}</th>
+									</tr>
+								</thead>
+								<tbody>
+								{% for tier in active_tiers %}
+									<tr class="quantity-tier-row" data-qty-from="{{ tier.qty_from }}" data-qty-to="{{ tier.qty_to }}" data-unit-price="{{ tier.unit_price }}">
+										<td>
+											{% if not tier.qty_to %}
+												{{ tier.qty_from }}+
+											{% elseif tier.qty_to == tier.qty_from %}
+												{{ tier.qty_from }}
+											{% else %}
+												{{ tier.qty_from }} &ndash; {{ tier.qty_to }}
+											{% endif %}
+										</td>
+										<td class="text-right tier-discount-percent">{{ tier.discount_percent }}%</td>
+										<td class="text-right tier-unit-price">{{ tier.unit_price|money_with_sign }}</td>
+									</tr>
+								{% endfor %}
+								</tbody>
+							</table>
 						</div>
 					{% endif %}
 
@@ -201,7 +259,8 @@ Description: Product Page
 										{% set field_checked = extra_option.required ? 'checked' : '' %}
 										{% set field_hidden = extra_option.required ? '' : 'hidden' %}
 										{% set field_size = extra_option.size ? 'maxlength="'~ extra_option.size ~'"' : 'maxlength="'~ (extra_option.type == 'textarea' ? '512' : '255') ~'"' %}
-										{% set field_tip = extra_option.description ? '<span data-toggle="tooltip" data-placement="top" title="'~ extra_option.description ~'">'~ icons('question-circle') ~'</span>' : ''  %}
+										{% set field_tip_title = extra_option.description ~ (extra_option.description and extra_option.single_quantity and extra_option.price ? '. ' : '') ~ (extra_option.single_quantity and extra_option.price ? 'lang.storefront.product.extra_options.single_quantity_info'|t : '') %}
+										{% set field_tip = field_tip_title ? '<span data-toggle="tooltip" data-placement="top" title="'~ field_tip_title ~'">'~ icons('question-circle') ~'</span>' : ''  %}
 										{% set field_description = extra_option.description ? extra_option.description : 'lang.storefront.product.extra_options.type_value'|t %}
 
 										<div class="extra-option margin-bottom-0 margin-top-xs well well-default {{ store.theme_options.well_default_shadow }} well-sm" data-id="{{ extra_option.alias }}">
@@ -288,7 +347,7 @@ Description: Product Page
 							<div class="data-product-info margin-bottom">
 								<div class="row">
 									<div class="col-sm-7 col-md-12 col-lg-7">
-										<input type="number" class="form-control" value="{{ has_extra_options ? 1 : (effective_min_qty ?: 1) }}" min="{{ has_extra_options ? 1 : (effective_min_qty ?: 1) }}" {% if effective_max_qty %} max="{{ effective_max_qty }}" {% endif %} name="qtd" aria-label="{{ 'lang.storefront.cart.product.qty'|t }}" {% if product.stock.stock_sold_single %} data-toggle="tooltip" data-placement="bottom" title="{{ 'lang.storefront.cart.product_limit.tooltip'|t }}" readonly {% endif %}>
+										<input type="number" class="form-control" value="{{ (has_extra_options and not product.stock.min_quantity_enforce_extras) ? 1 : (effective_min_qty ?: 1) }}" min="{{ (has_extra_options and not product.stock.min_quantity_enforce_extras) ? 1 : (effective_min_qty ?: 1) }}" {% if effective_max_qty %} max="{{ effective_max_qty }}" {% endif %} name="qtd" aria-label="{{ 'lang.storefront.cart.product.qty'|t }}" {% if product.stock.stock_sold_single %} data-toggle="tooltip" data-placement="bottom" title="{{ 'lang.storefront.cart.product_limit.tooltip'|t }}" readonly {% endif %}>
 										<button type="submit" class="btn btn-primary {{ store.theme_options.button_primary_shadow }} text-uppercase">{{ icons('cart-plus') }} {{ 'lang.storefront.layout.button.buy'|t }}</button>
 									</div>
 									<div class="col-sm-5 col-md-12 col-lg-5">
@@ -313,7 +372,7 @@ Description: Product Page
 							<div class="data-product-on-request">
 								<div class="row">
 									<div class="col-sm-7 col-md-12 col-lg-7">
-										<a href="{{ site_url("contact?p=") ~ 'lang.storefront.product.label'|t([product_title])|url_encode }}" class="btn btn-primary {{ store.theme_options.button_primary_shadow }} text-uppercase price-on-request">{{ icons('envelope') }} {{ 'lang.storefront.product.contact.button'|t }}</a>
+										<a href="{{ site_url("contact?p=") ~ 'lang.storefront.product.label'|t([product.title])|url_encode }}" class="btn btn-primary {{ store.theme_options.button_primary_shadow }} text-uppercase price-on-request">{{ icons('envelope') }} {{ 'lang.storefront.product.contact.button'|t }}</a>
 									</div>
 									<div class="col-sm-5 col-md-12 col-lg-5">
 										{{ product_macros.wishlist_block(product, user) }}
@@ -324,7 +383,7 @@ Description: Product Page
 							{% set product_reference = product.reference and store.theme_options.show_product_sku == 'show' %}
 							{% set product_barcode = product.barcode and store.theme_options.show_product_barcode == 'show' %}
 							{% if product.stock.stock_show or product_reference or product_barcode %}
-								<p class="text-muted small margin-top-xs margin-bottom-0">
+								<p class="text-muted small margin-top-xs margin-bottom-0{{ product.guarantee and not product.guarantee.garan ? ' margin-bottom-0' : '' }}">
 									{% if product.stock.stock_show %}
 										<span class="product-stock-qty">{{ 'lang.storefront.account.wishlist.stock_units'|t([product.stock.stock_qty]) }} {{ product_reference or product_barcode  ? ' | ' }}</span>
 									{% endif %}
@@ -336,6 +395,9 @@ Description: Product Page
 									{% endif %}
 								</p>
 							{% endif %}
+							{% if product.guarantee and not product.guarantee.garan %}
+							    <p class="margin-top-0">{{ generic_macros.guarantee_commercial(product.guarantee, 'text-muted') }}</p>
+							{% endif %}
 
 						{{ form_close() }}
 
@@ -345,12 +407,18 @@ Description: Product Page
 						<div class="well well-default {{ store.theme_options.well_default_shadow }} data-product-out_of_stock">
 							{{ 'lang.storefront.product.status.out_of_stock'|t }}
 						</div>
+							{% if product.guarantee and not product.guarantee.garan %}
+							    <p class="margin-top-0">{{ generic_macros.guarantee_commercial(product.guarantee, 'text-muted') }}</p>
+							{% endif %}
 						{{ product_macros.wishlist_block(product, user) }}
 
 					{% elseif product.status == 4 %}
 						<div class="well well-default {{ store.theme_options.well_default_shadow }}">
 							{{ 'lang.storefront.product.status.soon'|t }}
 						</div>
+						{% if product.guarantee and not product.guarantee.garan %}
+						    <p class="margin-top-0">{{ generic_macros.guarantee_commercial(product.guarantee, 'text-muted') }}</p>
+						{% endif %}
 						{{ product_macros.wishlist_block(product, user) }}
 
 					{% endif %}
@@ -449,5 +517,9 @@ Description: Product Page
 		</div>
 
 	</div>
+
+    {% if product.guarantee.garan %}
+        {{ generic_macros.guarantee_modal('product-guarantee-modal', product.guarantee.label_url) }}
+    {% endif %}
 
 {% endblock %}

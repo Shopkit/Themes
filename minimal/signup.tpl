@@ -40,13 +40,13 @@ Description: Register page
                             {{ form_open(site_url('signup/post'), { 'method' : 'post', 'class' : 'shopkit-auth-form shopkit-auth-form-signup ignore-ajax' }) }}
                                 <div class="row">
                                     <div class="col-sm-12 margin-bottom-sm">
-                                        <input type="text" name="shopkit-auth-name" id="shopkit-auth-name" placeholder="{{ 'lang.storefront.form.name.label'|t }}" class="form-control" required>
+                                        <input type="text" name="shopkit-auth-name" id="shopkit-auth-name" autocomplete="name" placeholder="{{ 'lang.storefront.form.name.label'|t }}" class="form-control" required>
                                     </div>
                                     <div class="col-sm-12 margin-bottom-sm">
-                                        <input type="email" name="shopkit-auth-email" id="shopkit-auth-email" placeholder="{{ 'lang.storefront.form.email.label'|t }}" class="form-control" required>
+                                        <input type="email" name="shopkit-auth-email" id="shopkit-auth-email" autocomplete="email" placeholder="{{ 'lang.storefront.form.email.label'|t }}" class="form-control" required>
                                     </div>
                                     <div class="col-sm-12 margin-bottom-sm">
-                                        <input type="password" name="shopkit-auth-password" id="shopkit-auth-password" placeholder="{{ 'lang.storefront.form.password.label'|t }}" class="form-control" required>
+                                        <input type="password" name="shopkit-auth-password" id="shopkit-auth-password" autocomplete="new-password" placeholder="{{ 'lang.storefront.form.password.label'|t }}" class="form-control" required>
                                     </div>
 
                                     {% if apps.newsletter %}

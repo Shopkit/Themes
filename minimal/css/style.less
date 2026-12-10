@@ -3328,6 +3328,7 @@ form footer {
 	}
 	.payment-method-multibanco,
 	.payment-method-mbway,
+	.payment-method-bizum,
 	.payment-method-klarna,
 	.payment-method-payshop {
 		.list-radio-logo img {
@@ -3365,11 +3366,11 @@ form footer {
 		&.well-featured {
 			border-radius: 0;
 		}
-		&:last-child {
+		&:last-child, &.last {
 			border-bottom-right-radius: inherit;
 			border-bottom-left-radius: inherit;
 		}
-		&:first-child {
+		&:first-child, &.first {
 			border-top-right-radius: inherit;
 			border-top-left-radius: inherit;
 		}
@@ -4087,6 +4088,12 @@ form footer {
     .campaign-countdown.simply-countdown > .simply-section .simply-word {
         font-size: calc(@font-size-xxs * 0.6);
     }
+	.table-product-attributes .table-responsive {
+		> .table > tbody > tr > th,
+		> .table > tbody > tr > td {
+			white-space: normal;
+		}
+	}
 }
 
 //sm
@@ -4941,7 +4948,7 @@ body:not(.font-awesome-5):not(.remixicon-line):not(.remixicon-fill) {
 }
 
 /* Video Support Styles */
-.products .product-media-wrapper {
+.product-media-wrapper {
     position: relative;
 
     .product-thumb {
@@ -4959,6 +4966,21 @@ body:not(.font-awesome-5):not(.remixicon-line):not(.remixicon-fill) {
         visibility: hidden;
     }
 }
+.brands-block .product-media-wrapper,
+.section-home-brands .product-media-wrapper {
+    height: calc(var(--brands_height) * 1px);
+}
+
+.brands-block .product-hover-video,
+.section-home-brands .product-hover-video {
+    object-fit: contain;
+}
+
+.categories .product-hover-video,
+.brands .product-hover-video {
+    object-fit: contain;
+}
+
 
 //Helpers
 .list-reset {
@@ -5282,10 +5304,39 @@ a.link-neutral {
 	}
 }
 
+// Quantity tiers
+.quantity-tiers-table {
+    margin-bottom: 10px;
+
+    .table {
+        margin-bottom: 0;
+    }
+
+    .quantity-tier-row.active {
+        font-weight: 600;
+        background-color: fade(@basecolor, 8%);
+    }
+}
+
 .energy-label-link.energy-label-link-card img {
 	display: inline-block;
 	width: auto;
 	height: 14px;
 	vertical-align: unset;
 	margin-right: 5px;
+}
+
+.product-guarantee-labels {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.guarantee-label img {
+    width: auto;
+    height: 30px;
+}
+
+.guarantee-label-checkout img {
+    height: 24px;
 }

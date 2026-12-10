@@ -87,11 +87,11 @@ Description: Contact Page
 				<br><br>
 
 				<label for="subject">{{ 'lang.storefront.form.subject.label'|t }} <small class="muted">(*)</small></label>
-				<input type="text" name="subject" id="subject" class="input-block-level" placeholder="{{ 'lang.storefront.form.subject.placeholder'|t }}" value="{{ store.page.contact.form.subject|default(get.p) }}" required>
+				<input type="text" name="subject" id="subject" class="input-block-level" placeholder="{{ 'lang.storefront.form.subject.placeholder'|t }}" value="{{ store.page.contact.form.subject|default(get.p)|e }}" required>
 				<br><br>
 
 				<label for="message">{{ 'lang.storefront.form.message.label'|t }} <small class="muted">(*)</small></label>
-				<textarea rows="6" class="input-block-level" id="message" name="message" required>{% if not events.contact_form_success %}{{ get.p ? 'lang.storefront.contact.contact_form.message.default'|t([get.p]) }}{% endif %}</textarea>
+				<textarea rows="6" class="input-block-level" id="message" name="message" required>{% if not events.contact_form_success %}{{ get.p ? 'lang.storefront.contact.contact_form.message.default'|t([get.p])|e }}{% endif %}</textarea>
 
 				{% if store.settings.cart.page_terms or store.settings.cart.page_privacy %}
 					<div class="accept_terms checkbox">

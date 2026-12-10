@@ -29,7 +29,7 @@ Description: Blog page
                 <p class="text-muted">{{ 'lang.storefront.blog.written_by'|t([posts[0].author.name]) }}</p>
             {% endif %}
             {% if get.tag and posts[0] %}
-                <p class="text-muted">{{ 'lang.storefront.blog.tag'|t([get.tag]) }}</p>
+                <p class="text-muted">{{ 'lang.storefront.blog.tag'|t([get.tag|e]) }}</p>
             {% endif %}
 
             <div class="blog-row">

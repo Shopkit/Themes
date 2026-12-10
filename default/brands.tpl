@@ -23,9 +23,9 @@ Description: Brands list page
 	<div class="row brands">
 
 		{% for brand in brands %}
-			<div class="span3 brand brand-id-{{ brand.id }} {{ card_hover_effect }}">
+			<div class="span3 brand brand-id-{{ brand.id }} {{ card_hover_effect }} {{ brand.image.video_url ? 'has-video' : '' }}">
 				<div class="{{ store.theme_options.card_shadow }}">
-					<a href="{{ brand.url }}"><img src="{{ brand.image[card_thumbnail_type] }}" alt="{{ brand.image.alt ? brand.image.alt : brand.title }}" title="{{ brand.title }}"></a>
+					<a href="{{ brand.url }}">{{ generic_macros.media_image(brand.image, brand.image[card_thumbnail_type], brand.title) }}</a>
 					<div class="box">
 						<h2><a href="{{ brand.url }}">{{ brand.title }}</a></h2>
 					</div>

@@ -153,7 +153,7 @@ Description: Orders account page
                                 <h4 class="margin-bottom-xxs">{{ 'lang.storefront.order.payment.title'|t }}</h4>
                                 <p>{{ user.order_detail.payment.title }}</p>
 
-                                {% if not user.order_detail.paid and user.order_detail.status_alias != 'canceled' %}
+                                {% if user.order_detail.payment.type and not user.order_detail.paid and user.order_detail.status_alias != 'canceled' %}
                                     <h5 class="margin-bottom-xxs margin-top-visible-sm bold">{{ 'lang.storefront.order.payment_data'|t }}</h5>
                                     <div class="row">
                                         <div class="col-sm-9">

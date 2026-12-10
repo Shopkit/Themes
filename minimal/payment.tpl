@@ -59,7 +59,7 @@ Description: Payment Page
 											<label for="shipping_method_{{ method.id }}">
 												<div class="list-radio-content">
 													<div class="list-radio-input">
-														<input type="radio" name="envio" id="shipping_method_{{ method.id }}" value="{{ method.id }}" required {% if user.shipping_method.id == method.id %}checked{% endif %}>
+														<input type="radio" name="envio" id="shipping_method_{{ method.id }}" value="{{ method.id }}" {% if user.shipping_method.id == method.id %}checked{% endif %}>
 													</div>
 													<div class="list-radio-description">
 														<div class="shipping-method">
@@ -80,13 +80,12 @@ Description: Payment Page
 							</div>
 						{% endif %}
 
-						{% if cart.payments %}
+						<div class="payment-methods">
 							<h3 class="margin-bottom">{{ 'lang.storefront.order.payment.title'|t }}</h3>
+							{% if store.payments %}
+								<ul class="list-group well-featured {{ store.theme_options.well_featured_shadow }} {{ cart.total == 0 ? 'hidden' }}">
 
-							<div class="payment-methods">
-								<ul class="list-group well-featured {{ store.theme_options.well_featured_shadow }}">
-
-									{% for payment in cart.payments %}
+									{% for payment in store.payments %}
 										{% if payment.active %}
 
 											{% if user.payment_method %}
@@ -95,7 +94,7 @@ Description: Payment Page
 												{% set active = payment.default ? true : false %}
 											{% endif %}
 
-											<li class="list-group-item list-radio-block payment-method-{{ payment.alias }} {% if active %}list-group-item-active{% endif %}">
+											<li class="list-group-item list-radio-block payment-method-{{ payment.alias }} {% if not cart.payments[payment.alias] %}hidden{% endif %} {% if active %}list-group-item-active{% endif %}">
 												<label for="{{ payment.alias }}">
 													<div class="list-radio-content">
 														<div class="list-radio-input">
@@ -115,10 +114,10 @@ Description: Payment Page
 																</div>
 															{% endif %}
 															{% if payment.value or payment.value_percent %}
-                                                                <div class="list-radio-payment-price {{ payment.logo ? 'margin-top-xs' }}">
-                                                                    {{ 'lang.storefront.cart.payment.tax.label'|t }}: {{ payment.value ? payment.value | money_with_sign }}{{ payment.value and payment.value_percent ? ' + ' }}{{ payment.value_percent ? payment.value_percent ~ '%' }}
-                                                                </div>
-                                                            {% endif %}
+																<div class="list-radio-payment-price {{ payment.logo ? 'margin-top-xs' }}">
+																	{{ 'lang.storefront.cart.payment.tax.label'|t }}: {{ payment.value ? payment.value | money_with_sign }}{{ payment.value and payment.value_percent ? ' + ' }}{{ payment.value_percent ? payment.value_percent ~ '%' }}
+																</div>
+															{% endif %}
 														</div>
 													</div>
 												</label>
@@ -152,8 +151,12 @@ Description: Payment Page
 									{% endfor %}
 
 								</ul>
-							</div>
-						{% endif %}
+							{% endif %}
+
+							<div class="callout callout-info {{ store.theme_options.well_default_shadow }} {{ cart.total > 0 ? 'hidden' }}">
+                                {{ 'lang.storefront.cart.no_payment_required'|t }}
+                            </div>
+						</div>
 
 					</div>
 

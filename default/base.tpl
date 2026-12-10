@@ -29,6 +29,8 @@ Github: https://github.com/Shopkit/Default
 	<meta name="keywords" content="{{ tags|e_attr }}">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 
+	{{ social_metadata }}
+
 	{% if store.show_branding %}
 		<meta name="author" content="Shopkit">
 	{% endif %}
@@ -138,7 +140,7 @@ Github: https://github.com/Shopkit/Default
 							<div class="nav-collapse trigger-priority-nav">
 								<ul class="nav">
 									{% for primary_navigation in store.navigation.primary %}
-										<li class="menu-{{ primary_navigation.menu_text|slug }}"><a href="{{ primary_navigation.menu_url }}" {{ primary_navigation.target_blank ? 'target="_blank"' }}>{{ primary_navigation.menu_text }}</a></li>
+										<li class="menu-{{ primary_navigation.menu_text|slug }}"><a href="{{ primary_navigation.menu_url }}" {{ primary_navigation.target_blank ? 'target="_blank"' }}>{{ primary_navigation.menu_text|e('html') }}</a></li>
 										<li class="divider-vertical divider-{{ primary_navigation.menu_text|slug }}"></li>
 									{% endfor %}
 								</ul>
@@ -308,18 +310,15 @@ Github: https://github.com/Shopkit/Default
 						</ul>
 					</nav>
 
-					{% if store.navigation.secondary or store.settings.withdrawal_form_active %}
+					{% if store.navigation.secondary %}
 						<section class="pages">
 							<h3>{{ 'lang.storefront.layout.menu.title'|t }}</h3>
 
 							<nav class="normal">
 								<ul>
 									{% for secondary_navigation in store.navigation.secondary %}
-										<li><a href="{{ secondary_navigation.menu_url }}" class="menu-{{ secondary_navigation.menu_text|slug }}" {{ secondary_navigation.target_blank ? 'target="_blank"' }}>{{ secondary_navigation.menu_text }}</a></li>
+										<li><a href="{{ secondary_navigation.menu_url }}" class="menu-{{ secondary_navigation.menu_text|slug }}" {{ secondary_navigation.target_blank ? 'target="_blank"' }}>{{ secondary_navigation.menu_text|e('html') }}</a></li>
 									{% endfor %}
-									{% if store.settings.withdrawal_form_active %}
-										<li><a href="{{ site_url('contact') }}#withdrawal" class="js-withdrawal-footer menu-withdrawal">{{ 'lang.storefront.withdrawal.footer.link'|t }}</a></li>
-									{% endif %}
 								</ul>
 							</nav>
 						</section>
@@ -416,8 +415,8 @@ Github: https://github.com/Shopkit/Default
 							<h3 class="span12">{{ 'lang.storefront.home.block.brands.title'|t }}</h3>
 							<div class="brands-list">
 								{% for brand in brands %}
-									<div class="offset1 span1 col-brand">
-										<a href="{{ brand.url }}" class="img-frame"><img src="{{ brand.image.thumb }}" alt="{{ brand.image.alt ? brand.image.alt : brand.title }}" title="{{ brand.title }}"></a>
+									<div class="offset1 span1 col-brand brand {{ brand.image.video_url ? 'has-video' : '' }}">
+										<a href="{{ brand.url }}" class="img-frame">{{ generic_macros.media_image(brand.image, brand.image.thumb, brand.title, '', 'src', '', '', true) }}</a>
 									</div>
 								{% endfor %}
 							</div>
@@ -441,7 +440,7 @@ Github: https://github.com/Shopkit/Default
 					<div class="pull-left">
 						&copy; <strong>{{ store.name }}</strong> {{ "now"|date("Y") }}. {{ 'lang.storefront.layout.footer.copyright'|t }}.<br><br>
 						{% for primary_navigation in store.navigation.primary %}
-							<a href="{{ primary_navigation.menu_url }}" {{ primary_navigation.target_blank ? 'target="_blank"' }}>{{ primary_navigation.menu_text }}</a>{{ not loop.last ? ' &nbsp; | &nbsp; ' }}
+							<a href="{{ primary_navigation.menu_url }}" {{ primary_navigation.target_blank ? 'target="_blank"' }}>{{ primary_navigation.menu_text|e('html') }}</a>{{ not loop.last ? ' &nbsp; | &nbsp; ' }}
 						{% endfor %}
 					</div>
 

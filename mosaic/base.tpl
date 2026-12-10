@@ -28,6 +28,8 @@ Description: This is the base layout. It's included in every page with this code
 	<meta name="keywords" content="{{ tags|e_attr }}">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 
+	{{ social_metadata }}
+
 	{% if store.show_branding %}
 		<meta name="author" content="Shopkit">
 	{% endif %}
@@ -106,7 +108,7 @@ Description: This is the base layout. It's included in every page with this code
 					<nav class="main-nav">
 						<ul class="unstyled">
 							{% for primary_navigation in store.navigation.primary %}
-								<li class="menu-{{ primary_navigation.menu_text|slug }}"><a href="{{ primary_navigation.menu_url }}" {{ primary_navigation.target_blank ? 'target="_blank"' }}>{{ primary_navigation.menu_text }}</a></li>
+								<li class="menu-{{ primary_navigation.menu_text|slug }}"><a href="{{ primary_navigation.menu_url }}" {{ primary_navigation.target_blank ? 'target="_blank"' }}>{{ primary_navigation.menu_text|e('html') }}</a></li>
 							{% endfor %}
 						</ul>
 					</nav>
@@ -167,10 +169,6 @@ Description: This is the base layout. It's included in every page with this code
 
 			<p>&copy; <strong>{{ store.name }}</strong> {{ "now"|date("Y") }}. {{ 'lang.storefront.layout.footer.copyright'|t }}.</p>
 			{% if store.footer_info %}<p>{{ store.footer_info|nl2br }}</p>{% endif %}
-
-			{% if store.settings.withdrawal_form_active %}
-				<p><a class="js-withdrawal-footer" href="{{ site_url('contact') }}#withdrawal">{{ 'lang.storefront.withdrawal.footer.link'|t }}</a></p>
-			{% endif %}
 
 			{% if store.show_branding %}
 				<div class="powered-by">
@@ -333,7 +331,7 @@ Description: This is the base layout. It's included in every page with this code
 
 			<ul class="unstyled list">
 				{% for secondary_navigation in store.navigation.secondary %}
-					<li class="menu-{{ secondary_navigation.menu_text|slug }}"><a href="{{ secondary_navigation.menu_url }}" {{ secondary_navigation.target_blank ? 'target="_blank"' }}>{{ secondary_navigation.menu_text }}</a></li>
+					<li class="menu-{{ secondary_navigation.menu_text|slug }}"><a href="{{ secondary_navigation.menu_url }}" {{ secondary_navigation.target_blank ? 'target="_blank"' }}>{{ secondary_navigation.menu_text|e('html') }}</a></li>
 				{% endfor %}
 			</ul>
 

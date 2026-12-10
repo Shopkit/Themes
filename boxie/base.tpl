@@ -41,6 +41,8 @@ Version: 1.0
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="{{ store.basecolor }}">
 
+    {{ social_metadata }}
+
     {% if store.show_branding %}
         <meta name="author" content="Shopkit">
     {% endif %}
@@ -126,7 +128,10 @@ Version: 1.0
                     </div>
                 {% endif %}
                 <div class="header-item ">
-                    <a href="{{ site_url('cart') }}" class="link-cart header-link {{ cart.items ? 'has-products' }}" aria-label="{{ 'lang.storefront.layout.button.see_cart'|t }}">
+                    <a href="{{ site_url('cart') }}" class="link-cart header-link {{ cart.items ? 'has-products' }}" aria-label="{{ 'lang.storefront.layout.button.see_cart'|t }}{{ cart.item_count > 0 ? ' (' ~ cart.item_count ~ ')' }}">
+                        {% if cart.items %}
+                            <span class="cart-num-products">{{ cart.item_count > 9 ? '9+' : cart.item_count }}</span>
+                        {% endif %}
                         {{ icons('shopping-cart') }}
                     </a>
                     {% if cart.items %}
@@ -417,20 +422,17 @@ Version: 1.0
                     <div class="footer-category">{{ 'lang.storefront.layout.menu.title'|t }}</div>
                     <div class="footer-menu">
                         {% for primary_navigation in store.navigation.primary %}
-                            <a class="footer-link menu-{{ primary_navigation.menu_text|slug }}" href="{{ primary_navigation.menu_url }}" {{ primary_navigation.target_blank ? 'target="_blank"' }}>{{ primary_navigation.menu_text }}</a>
+                            <a class="footer-link menu-{{ primary_navigation.menu_text|slug }}" href="{{ primary_navigation.menu_url }}" {{ primary_navigation.target_blank ? 'target="_blank"' }}>{{ primary_navigation.menu_text|e('html') }}</a>
                         {% endfor %}
                     </div>
                 </div>
-                {% if store.navigation.secondary or store.settings.withdrawal_form_active %}
+                {% if store.navigation.secondary %}
                     <div class="col-lg-3 col-md-6 col-xs-12">
                         <div class="footer-category">{{ 'lang.storefront.layout.footer.pages.title'|t }}</div>
                         <div class="footer-menu">
                             {% for secondary_navigation in store.navigation.secondary %}
-                                <a class="footer-link menu-{{ secondary_navigation.menu_text|slug }}" href="{{ secondary_navigation.menu_url }}" {{ secondary_navigation.target_blank ? 'target="_blank"' }}>{{ secondary_navigation.menu_text }}</a>
+                                <a class="footer-link menu-{{ secondary_navigation.menu_text|slug }}" href="{{ secondary_navigation.menu_url }}" {{ secondary_navigation.target_blank ? 'target="_blank"' }}>{{ secondary_navigation.menu_text|e('html') }}</a>
                             {% endfor %}
-                            {% if store.settings.withdrawal_form_active %}
-                                <a class="footer-link js-withdrawal-footer menu-withdrawal" href="{{ site_url('contact') }}#withdrawal">{{ 'lang.storefront.withdrawal.footer.link'|t }}</a>
-                            {% endif %}
                         </div>
                     </div>
                 {% endif %}

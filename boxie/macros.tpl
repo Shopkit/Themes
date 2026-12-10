@@ -1,14 +1,21 @@
 {# Macros #}
 
-{# Video wrapper macro for product listings - DRY principle #}
-{% macro video_wrapper(product, card_thumbnail_type, product_title, css_class = '') %}
-    <div class="product-media-wrapper {{ css_class }}" data-has-video="true">
-        <img src="{{ assets_url('assets/store/img/no-img.png') }}" data-src="{{ product.image[card_thumbnail_type] }}" alt="{{ product_title }}" title="{{ product_title }}" width="400" height="400" class="lazy primary-img product-thumb">
-        <video class="product-hover-video" muted loop playsinline preload="none" src="{{ product.image.video_url }}" aria-label="{{ product.image.alt ? product.image.alt : product_title }}" webkit-playsinline>
-            <source src="{{ product.image.video_url }}" type="video/mp4">
-            {{ product.image.alt ? product.image.alt : product_title }}
-        </video>
-    </div>
+{% macro media_image(image, image_src, image_title, image_class = '', image_src_attr = 'src', width = '', height = '', tooltip = false, render_image = true) %}
+    {% set image_alt = image.alt ? image.alt : image_title %}
+    {% set resolved_image_class = image.video_url ? (image_class ? image_class ~ ' product-thumb' : 'product-thumb') : image_class %}
+    {% if image.video_url or render_image %}
+    {% if image.video_url %}
+        <div class="product-media-wrapper">
+    {% endif %}
+    <img {% if image_src_attr == 'data-src' %}src="{{ assets_url('assets/store/img/no-img.png') }}" data-src="{{ image_src }}"{% elseif image_src_attr == 'data-lazy' %}src="{{ assets_url('assets/store/img/no-img.png') }}" data-lazy="{{ image_src }}"{% else %}src="{{ image_src }}"{% endif %} alt="{{ image_alt }}" title="{{ image_title }}"{% if resolved_image_class %} class="{{ resolved_image_class }}"{% endif %}{% if width %} width="{{ width }}"{% endif %}{% if height %} height="{{ height }}"{% endif %}{% if tooltip %} data-toggle="tooltip" data-placement="top"{% endif %}>
+    {% if image.video_url %}
+            <video class="product-hover-video" muted loop playsinline preload="none" src="{{ image.video_url }}" aria-label="{{ image_alt }}" webkit-playsinline>
+                <source src="{{ image.video_url }}" type="video/mp4">
+                {{ image_alt }}
+            </video>
+        </div>
+    {% endif %}
+    {% endif %}
 {% endmacro %}
 
 {% macro product_list(product, category_badges) %}
@@ -48,8 +55,7 @@
 
                 <a class="product-preview" href="{{ product_url }}" data-thumbnail-type="{{ card_thumbnail_type }}">
                     {% if product.image.video_url %}
-                        {# Use shared video wrapper macro #}
-                        {{ _self.video_wrapper(product, card_thumbnail_type, product_title) }}
+                        {{ generic_macros.media_image(product.image, product.image[card_thumbnail_type], product_title, 'lazy primary-img', 'data-src', 400, 400) }}
                     {% else %}
                         <img class="product-pic lazy" src="{{ assets_url('assets/store/img/no-img.png') }}" data-src="{{ product.image[card_thumbnail_type] }}" alt="{{ product.image.alt ? product.image.alt : product_title }}" />
                     {% endif %}
@@ -60,7 +66,7 @@
                     {% endif %}
                 </a>
                 {% if product.status == 1 and product.price_on_request == false and not (product.option_groups or product.extra_options) and not (apps.upload_file and apps.upload_file.page == 'product' and apps.upload_file.required == true) %}
-                    <a class="product-btn btn btn-primary {{ store.theme_options.button_primary_shadow }}" href="{{ product.add_cart_url }}">{{ icons('shopping-cart', 'feather-16') }}&nbsp;{{ 'lang.storefront.layout.button.buy'|t }}</a>
+                    <a class="product-btn btn btn-primary {{ store.theme_options.button_primary_shadow }}" href="{{ product.add_cart_url }}" rel="nofollow">{{ icons('shopping-cart', 'feather-16') }}&nbsp;{{ 'lang.storefront.layout.button.buy'|t }}</a>
                 {% elseif product.option_groups or product.extra_options %}
                     <a class="product-btn btn btn-primary btn-link {{ store.theme_options.button_primary_shadow }}" data-href="{{ product_url }}">{{ icons('plus-square', 'feather-16') }}&nbsp;{{ 'lang.storefront.macros.product.options'|t }}</a>
                 {% else %}
@@ -128,11 +134,11 @@
     {% set card_thumbnail_type = store.theme_options.catalog_thumbail_type == 'square' ? 'square' : 'thumb' %}
 
 
-    <div class="category category-id-{{ category.id }} {{ card_hover_effect }}">
+    <div class="category category-id-{{ category.id }} {{ card_hover_effect }} {{ category.image.video_url ? 'has-video' : '' }}">
         <div class="{{ store.theme_options.card_shadow }}">
             <div class="category-view">
                 <a class="category-preview" href="{{ category_url }}">
-                    <img class="category-pic lazy" src="{{ assets_url('assets/store/img/no-img.png') }}" data-src="{{ category.image[card_thumbnail_type] }}" alt="{{ category.image.alt ? category.image.alt : category_title }}" title="{{ category_title }}" />
+                    {{ generic_macros.media_image(category.image, category.image[card_thumbnail_type], category_title, 'category-pic lazy', 'data-src') }}
                 </a>
                 <a class="category-btn btn btn-primary btn-link {{ store.theme_options.button_primary_shadow }}" data-href="{{ category_url }}">{{ 'lang.storefront.macros.button.explore'|t }}</a>
             </div>
@@ -343,4 +349,33 @@
     {% set campaign_start_date = campaign.start_date|format_datetime('long','none') ~ 'lang.storefront.helper.date_separation'|t ~ campaign.start_date|date("H:i") %}
     {% set campaign_end_date = campaign.end_date|format_datetime('long','none') ~ 'lang.storefront.helper.date_separation'|t ~ campaign.end_date|date("H:i") %}
     <p>{{ campaign.title }}. {{ 'lang.storefront.product.campaign.description'|t([campaign_start_date, campaign_end_date]) }}.</p><hr>
+{% endmacro %}
+
+{% macro guarantee_commercial(guarantee, muted_class = 'text-muted') %}
+    {% if guarantee.terms_url %}
+        <a href="{{ guarantee.terms_url|e_attr }}" target="_blank" rel="noopener" class="{{ muted_class }} text-underline">{{ 'lang.storefront.guarantee.commercial'|t([guarantee.commercial_duration])|e }}</a><span class="{{ muted_class }}">{{ (guarantee.type == 'producer' ? 'lang.storefront.guarantee.by_producer' : 'lang.storefront.guarantee.by_store')|t|e }}</span>
+    {% else %}
+        <span class="{{ muted_class }}">{{ 'lang.storefront.guarantee.commercial'|t([guarantee.commercial_duration])|e }}{{ (guarantee.type == 'producer' ? 'lang.storefront.guarantee.by_producer' : 'lang.storefront.guarantee.by_store')|t|e }}</span>
+    {% endif %}
+{% endmacro %}
+
+{% macro guarantee_label(guarantee, modal_id, checkout = false) %}
+    <a href="#{{ modal_id|e_attr }}" data-toggle="modal" class="guarantee-label{{ checkout ? ' guarantee-label-checkout' : '' }}"><img src="{{ guarantee.nested_url|e_attr }}" alt="{{ 'lang.storefront.guarantee.title'|t|e_attr }}" title="{{ 'lang.storefront.guarantee.title'|t|e_attr }}" width="{{ checkout ? 156 : 195 }}" height="{{ checkout ? 24 : 30 }}"></a>
+{% endmacro %}
+
+{% macro guarantee_modal(modal_id, image_url, digital = false) %}
+    <div id="{{ modal_id|e_attr }}" class="modal fade" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="{{ modal_id|e_attr }}-title">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="{{ 'lang.storefront.layout.button.close'|t|e_attr }}">&times;</button>
+                    <h4 class="modal-title" id="{{ modal_id|e_attr }}-title">{{ 'lang.storefront.guarantee.title'|t }}</h4>
+                </div>
+                <div class="modal-body">
+                    {% if digital %}<p>{{ 'lang.storefront.guarantee.digital'|t }}</p>{% endif %}
+                    {% if image_url %}<img class="img-responsive center-block" src="{{ image_url|e_attr }}" width="420" alt="{{ 'lang.storefront.guarantee.title'|t|e_attr }}" title="{{ 'lang.storefront.guarantee.title'|t|e_attr }}">{% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
 {% endmacro %}

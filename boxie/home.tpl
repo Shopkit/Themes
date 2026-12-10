@@ -122,8 +122,8 @@ Description: Home Page
                 <h2 class="brands-title title title_mb-lg">{{ 'lang.storefront.home.block.brands.title'|t }}</h2>
                 <div class="brands-list" role="list" aria-label="{{ 'lang.storefront.home.block.brands.title'|t }}">
                     {% for brand in brands %}
-                        <div class="brands-item" role="listitem">
-                            <a href="{{ brand.url }}" class="img-frame"><img src="{{ brand.image.thumb }}" alt="{{ brand.image.alt ? brand.image.alt : brand.title }}" title="{{ brand.title }}"></a>
+                        <div class="brands-item brand {{ brand.image.video_url ? 'has-video' : '' }}" role="listitem">
+                            <a href="{{ brand.url }}" class="img-frame">{{ generic_macros.media_image(brand.image, brand.image.thumb, brand.title, '', 'src', '', '', true) }}</a>
                         </div>
                     {% endfor %}
                 </div>
