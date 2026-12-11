@@ -166,7 +166,7 @@ Description: Orders account page
 									</div>
 								</div>
 
-								{% if user.order_detail.payment.type != 'on_delivery' and user.order_detail.payment.type != 'pick_up' %}
+								{% if user.order_detail.payment.type != 'on_delivery' and user.order_detail.payment.type != 'pick_up' and user.order_detail.payment.type != 'cash' and user.order_detail.payment.type != 'external' %}
 									<p><small><a href="{{ site_url('order/payment/' ~ user.order_detail.hash) }}" class="text-underline">{{ 'lang.storefront.order.change_payment_method'|t }}</a></small></p>
 								{% endif %}
 							{% endif %}
@@ -249,7 +249,7 @@ Description: Orders account page
                                                                         <h6 class="margin-0 semi-bold">{{ extra.title }}</h6>
                                                                         <span class="badge badge-transparent normal"><span class="text-muted">{{ extra.quantity }}x</span> {{ extra.price ?  extra.price | money_with_sign : 'lang.storefront.cart.order_summary.shipping_total.free'|t }}</span>
                                                                     </div>
-                                                                    <div class="text-truncate small margin-top-xxs" style="max-width: 200px; min-width: 100%" data-toggle="tooltip" title="{{ extra.value }}">{{ extra.value }}</div>
+                                                                    <div class="small margin-top-xxs">{{ extra.value matches '/^\\d{4}-\\d{2}-\\d{2}$/' ? extra.value|split('-')|reverse|join('/') : extra.value|e|nl2br }}</div>
                                                                 </li>
                                                             {% endfor %}
                                                         </ul>

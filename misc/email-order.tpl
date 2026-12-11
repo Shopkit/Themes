@@ -616,6 +616,10 @@
 																					{% set payment_img = store.payments.on_delivery.image %}
 																					{% set payment_data = '<p style="color:#999999;line-height:18px;font-size:12px;margin:5px 0 5px 0">' ~ store.payments.on_delivery.message|nl2br ~ '</p>' %}
 
+																				{% elseif order.payment.type == 'cash' %}
+																					{% set payment_img = store.payments.cash.image %}
+																					{% set payment_data = '<p style="color:#999999;line-height:18px;font-size:12px;margin:5px 0 5px 0">' ~ store.payments.cash.message|nl2br ~ '</p>' %}{# codestyle:ignore inline-css — os clientes de e-mail só aplicam CSS inline #}
+
 																				{% elseif order.payment.type == 'pick_up' %}
 																					{% set payment_img = store.payments.pick_up.image %}
 																					{% set pickup_address = order.payment.data ? '<p style="line-height:18px;margin:5px 0 10px 0;"><strong>' ~ 'lang.storefront.order.pick_up_address'|t ~ '</strong><br>' ~ order.payment.data.name ~ '<br>' ~ order.payment.data.address ~ ' ' ~ order.payment.data.address_extra ~ '<br>' ~ order.payment.data.zip_code ~ ' ' ~ order.payment.data.city ~ '<br>' ~ order.payment.data.country ~ '<br></p>' : '' %}
@@ -648,7 +652,7 @@
 																					{% set payment_info = bank_transfer_iban %}
 
 																				{% elseif order.payment.type == 'credit_card' %}
-																					{% set payment_img = store.payments.credit_card.image|replace({'credit_card': slug(order.payment.data.brand)}) %}
+																					{% set payment_img = order.payment.data.brand ? store.payments.credit_card.image|replace({'credit_card': slug(order.payment.data.brand)}) : store.payments.credit_card.image %}
 																					{% set payment_info = order.payment.data.last4 ? '<p style="line-height:20px;margin:5px 0 5px 0">' ~ 'lang.email.order.payments.credit_card.data'|t([order.payment.data.brand, order.payment.data.last4, order.payment.data.exp_month, order.payment.data.exp_year]) ~ '</p>' : null %}
 																					{% set payment_data = '<p style="color:#999999;line-height:18px;font-size:12px;margin:5px 0 5px 0">' ~ store.payments.credit_card.message|nl2br ~ '</p>' %}
 
@@ -701,7 +705,7 @@
 																									{{ payment_data }}
 																									{{ payment_info }}
 
-																									{% if order.payment.type != 'on_delivery' and order.payment.type != 'pick_up' %}
+																									{% if order.payment.type != 'on_delivery' and order.payment.type != 'pick_up' and order.payment.type != 'cash' and order.payment.type != 'external' %}
 																										<p><a x-apple-data-detectors="true" href="{{ store.url ~ 'order/payment/' ~ order.hash }}" style="display: inline-block; padding:10px 15px; line-height:18px; color:#666; border-radius:3px; text-decoration:none; font-size:14px; border:1px solid #eee;text-align:center; background-color: #eee">{{ 'lang.storefront.order.change_payment_method'|t }}</a></p>
 																									{% endif %}
 																								{% endif %}
@@ -770,7 +774,7 @@
 																								<td align="left" style="width:1px;height: 100%;background: #eee;" width="1"></td>
 																								<td align="left" valign="top" style="padding-top:10px;padding-right:0px;padding-bottom:10px;padding-left:10px;">
 																									<strong style="color:#888888;font-size:12px;">{{ extra.title }}</strong><br>
-																									<span style="color:#666666;font-size:12px;">{{ extra.value }}</span>
+																									<span style="color:#666666;font-size:12px;">{{ extra.value matches '/^\\d{4}-\\d{2}-\\d{2}$/' ? extra.value|split('-')|reverse|join('/') : extra.value|e|nl2br }}</span>{# codestyle:ignore inline-css e-mail clients only apply inline styles #}
 																								</td>
 																								<td align="right" valign="top" style="padding-top:10px;padding-right:10px;padding-bottom:10px;padding-left:0px;">
 																									<div style="font-size:12px;color:#999999"><span style="color:#999999;">{{ extra.quantity }}x</span> {{ (extra.price|money_with_sign(order.currency) ) }}</div>
@@ -797,7 +801,7 @@
 																<td height="30" align="right" valign="middle" style="font-size: 14px;line-height:24px;color:#666666;padding-right:20px;"><span style="white-space:nowrap;">{{ order.subtotal|money_with_sign(order.currency) }}</span></td>
 															</tr>
 
-															{% if order.discount %}
+															{% if order.discount or order.coupon %}
 																<tr>
 																	<td height="30" align="left" valign="middle" style="font-size: 14px;line-height:24px;color:#666666;padding-left:20px;">{{ 'lang.storefront.order.discount'|t }}
 																		{% if order.coupon %}
@@ -808,7 +812,9 @@
 																		{% endif %}
 																	</td>
 																	<td height="30" align="right" valign="middle" style="font-size: 14px;line-height:24px;color:#666666;padding-right:20px;">
-																		<span style="white-space:nowrap;">{{ '- ' ~ order.discount|money_with_sign(order.currency) }}</span>
+																		{% if order.discount %}
+																			<span style="white-space:nowrap;">{{ '- ' ~ order.discount|money_with_sign(order.currency) }}</span>{# codestyle:ignore inline-css — os clientes de e-mail só aplicam CSS inline #}
+																		{% endif %}
 																		{% if order.coupon %}
 																			<br><span style="white-space:nowrap;color:#bbb;">{{ order.coupon.type == 'shipping' ? 'lang.storefront.cart.order_summary.free_shipping'|t : '- ' ~ order.coupon.discount|money_with_sign(order.currency) }}</span>
 																		{% endif %}
