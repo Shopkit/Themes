@@ -169,12 +169,12 @@
     {% set products_price_limits = price_range("category:#{category.id} tag:#{tag.handle}")[0] %}
     {% set tags = tags("category:#{category.id} limit:50") %}
 
-    {% set lowest_price = get.price_min ? get.price_min : products_price_limits.price_min|round %}
-    {% set highest_price = get.price_max ? get.price_max : products_price_limits.price_max|round %}
+    {% set lowest_price = get.price_min ? get.price_min : products_price_limits.price_min|round(0, 'floor') %}
+    {% set highest_price = get.price_max ? get.price_max : products_price_limits.price_max|round(0, 'ceil') %}
 
-    {% set interval = lowest_price == highest_price ? 1 : 6 %}
+    {% set interval = min(6, max(1, (highest_price - lowest_price)|round(0, 'floor'))) %}
     {% set ranges = [] %}
-    {% set price_range = (highest_price / interval)|round %}
+    {% set price_range = ((highest_price - lowest_price) / interval)|round(0, 'floor') %}
 
     <div class="filters-open js-filters-open">{{ 'lang.storefront.macros.filters.title'|t }}</div>
     <div class="filters-wrap js-filters-wrap">
@@ -183,9 +183,10 @@
             <div class="dropdown-menu">
                 {% for i in 0..interval - 1 %}
                     {% set start = loop.first ? lowest_price : (start + price_range) %}
-                    {% set ranges = ranges|merge([[start, (start + price_range)]]) %}
+                    {% set end = loop.last ? highest_price : (start + price_range) %}
+                    {% set ranges = ranges|merge([[start, end]]) %}
 
-                    <a class="dropdown-item" href="#" data-min="{{ start }}" data-max="{{ (start + price_range) }}" data-type="price">{{ start|money_without_trailing_zeros }} - {{ (start + price_range)|money_without_trailing_zeros }}</a>
+                    <a class="dropdown-item" href="#" data-min="{{ start }}" data-max="{{ end }}" data-type="price">{{ start|money_without_trailing_zeros }} - {{ end|money_without_trailing_zeros }}</a>
                 {% endfor %}
             </div>
         </div>

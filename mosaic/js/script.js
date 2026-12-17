@@ -92,6 +92,7 @@ $(document).ready(function() {
 
 	//Event on change
 	$(document).on('change', '.select-product-options', function() {
+		$(this).addClass('product-option-changed');
 		product_options(product);
 	});
 
@@ -304,11 +305,12 @@ $(document).ready(function() {
 
 				//Trigger first set of options
 				var default_option = 'false';
-				if (typeof product !== 'undefined' && product.option_groups.length > 0) {
+				var option_changed = $('.select-product-options.product-option-changed').length > 0;
+				if (!option_changed && typeof product !== 'undefined' && product.option_groups.length > 0) {
 					var default_option = product_default_option(product);
 					$('.select-product-options option[value="' + default_option + '"]').prop('selected', true).trigger('change');
 				}
-				if (isNaN(default_option)) {
+				if (!option_changed && isNaN(default_option)) {
 					$('.select-product-options').val(0).change();
 				}
 

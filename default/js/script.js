@@ -142,6 +142,7 @@ $(document).ready(function() {
 
 	//Event on change
 	$(document).on('change', '.select-product-options', function() {
+		$(this).addClass('product-option-changed');
 		product_options(product);
 	});
 
@@ -441,7 +442,7 @@ function product_options(product, onload) {
 		var default_option = product_default_option(product);
 
 		$('.select-product-options').each(function(i) {
-			if (onload == true) {
+			if (onload == true && !$('.select-product-options.product-option-changed').length) {
 				$('option[value="' + default_option[i] + '"]', this).prop('selected', true);
 			}
 			var option = $('option:selected', this);

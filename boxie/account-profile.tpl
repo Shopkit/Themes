@@ -142,14 +142,14 @@ Description: Account profile page
                         <h3 class="margin-bottom margin-top-sm">{{ 'lang.storefront.order.delivery.address'|t }}</h3>
                         <div class="delivery-info">
                             <div class="row">
-                                <div class="col-sm-8 margin-bottom-sm">
+                                <div class="col-sm-6 margin-bottom-sm">
                                     <div class="form-group">
                                         <label for="delivery_name">{{ 'lang.storefront.form.name.label'|t }} <small class="text-light-gray normal">(*)</small></label>
                                         <input type="text" name="delivery_name" id="delivery_name" autocomplete="shipping name" class="form-control" value="{{ user.delivery.name|default(user.name) }}" required>
                                     </div>
                                 </div>
                                 {% if store.settings.cart.field_delivery_phone != 'hidden' %}
-                                    <div class="col-sm-4 margin-bottom-sm">
+                                    <div class="col-sm-6 margin-bottom-sm">
                                         <div class="form-group">
                                             <label for="delivery_phone">{{ 'lang.storefront.form.phone.label'|t }} {{ store.settings.cart.field_delivery_phone == 'required' ? '<small class="text-light-gray normal">(*)</small>' }}</label>
                                             <input type="tel" name="delivery_phone" id="delivery_phone" autocomplete="shipping tel" class="form-control intl-validate" value="{{ user.delivery.phone }}" placeholder="{{ store.settings.cart.field_delivery_phone == 'optional' ? 'lang.storefront.form.optional.placeholder'|t }}" {{ store.settings.cart.field_delivery_phone == 'required' ? 'required' }}>
@@ -213,14 +213,14 @@ Description: Account profile page
                         </div>
                         <div class="{% if user.billing.same_as_delivery %}d-none{% endif %} billing-info margin-top">
                             <div class="row">
-                                <div class="col-sm-8 margin-bottom-sm">
+                                <div class="col-sm-6 margin-bottom-sm">
                                     <div class="form-group">
                                         <label for="billing_name">{{ 'lang.storefront.form.name.label'|t }} <small class="text-light-gray normal">(*)</small></label>
                                         <input type="text" name="billing_name" id="billing_name" autocomplete="billing name" class="form-control" value="{{ user.billing.name }}">
                                     </div>
                                 </div>
                                 {% if store.settings.cart.field_billing_phone != 'hidden' %}
-                                    <div class="col-sm-4 margin-bottom-sm">
+                                    <div class="col-sm-6 margin-bottom-sm">
                                         <div class="form-group">
                                             <label for="billing_phone">{{ 'lang.storefront.form.phone.label'|t }} {{ store.settings.cart.field_billing_phone == 'required' ? '<small class="text-light-gray normal">(*)</small>' }}</label>
                                             <input type="tel" name="billing_phone" id="billing_phone" autocomplete="billing tel" class="form-control intl-validate" value="{{ user.billing.phone }}" placeholder="{{ store.settings.cart.field_billing_phone == 'optional' ? 'lang.storefront.form.optional.placeholder'|t }}">

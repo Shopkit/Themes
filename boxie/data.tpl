@@ -189,7 +189,7 @@ Description: Order data form page
 
                                             <div class="row">
                                                 {% if store.settings.cart.field_company != 'hidden' %}
-                                                    <div class="col-sm-8 margin-bottom-sm">
+                                                    <div class="col-sm-6 col-xl-12 margin-bottom-sm">
                                                         <div class="form-group">
                                                             <label for="company">{{ 'lang.storefront.order.client.company'|t }} {{ store.settings.cart.field_company == 'required' ? '<small class="text-light-gray normal">(*)</small>' }}</label>
                                                             <input type="text" name="company" id="company" autocomplete="organization" class="form-control" value="{{ user.company }}" placeholder="{{ store.settings.cart.field_company == 'optional' ? 'lang.storefront.form.optional.placeholder'|t }}" {{ store.settings.cart.field_company == 'required' ? 'required' }}>
@@ -198,7 +198,7 @@ Description: Order data form page
                                                 {% endif %}
 
                                                 {% if store.settings.cart.field_fiscal_id != 'hidden' %}
-                                                    <div class="col-sm-4 margin-bottom-sm">
+                                                    <div class="col-sm-6 col-xl-12 margin-bottom-sm">
                                                         <div class="form-group">
                                                             <label for="fiscal_id">{{ user.l10n.tax_id_abbr }} {{ store.settings.cart.field_fiscal_id == 'required' ? '<small class="text-light-gray normal">(*)</small>' }}</label>
                                                             <input type="text" name="fiscal_id" id="fiscal_id" class="form-control" value="{{ user.fiscal_id }}" placeholder="{{ store.settings.cart.field_fiscal_id == 'optional' ? 'lang.storefront.form.optional.placeholder'|t }}" {{ store.settings.cart.field_fiscal_id == 'required' ? 'required' }}>
@@ -212,14 +212,14 @@ Description: Order data form page
 
                                                 <div class="delivery-info">
                                                     <div class="row">
-                                                        <div class="col-sm-8 margin-bottom-sm">
+                                                        <div class="col-sm-6 col-xl-12 margin-bottom-sm">
                                                             <div class="form-group">
                                                                 <label for="delivery_name">{{ 'lang.storefront.form.name.label'|t }} <small class="text-light-gray normal">(*)</small></label>
                                                                 <input type="text" name="delivery_name" id="delivery_name" autocomplete="shipping name" class="form-control" value="{{ user.delivery.name }}" required>
                                                             </div>
                                                         </div>
                                                         {% if store.settings.cart.field_delivery_phone != 'hidden' %}
-                                                            <div class="col-sm-4 margin-bottom-sm">
+                                                            <div class="col-sm-6 col-xl-12 margin-bottom-sm">
                                                                 <div class="form-group">
                                                                     <label for="delivery_phone">{{ 'lang.storefront.form.phone.label'|t }} {{ store.settings.cart.field_delivery_phone == 'required' ? '<small class="text-light-gray normal">(*)</small>' }}</label>
                                                                     <input type="tel" name="delivery_phone" id="delivery_phone" autocomplete="shipping tel" class="form-control intl-validate" value="{{ user.delivery.phone }}" placeholder="{{ store.settings.cart.field_delivery_phone == 'optional' ? 'lang.storefront.form.optional.placeholder'|t }}">
@@ -233,10 +233,10 @@ Description: Order data form page
                                                             <div class="form-group">
                                                                 <label for="delivery_address">{{ 'lang.storefront.form.address.label'|t }} <small class="text-light-gray normal">(*)</small></label>
                                                                 <div class="row">
-                                                                    <div class="col-sm-8 margin-bottom-sm">
+                                                                    <div class="col-sm-8 col-xl-12 margin-bottom-sm">
                                                                         <input type="text" id="delivery_address" autocomplete="shipping address-line1" class="form-control" placeholder="{{ 'lang.storefront.form.address.label'|t }}" name="delivery_address" value="{{ user.delivery.address }}" data-places="route" required>
                                                                     </div>
-                                                                    <div class="col-sm-4 margin-bottom-sm">
+                                                                    <div class="col-sm-4 col-xl-12 margin-bottom-sm">
                                                                         <label for="delivery_address_extra" class="sr-only">{{ 'lang.storefront.form.address.extra.label'|t }}</label>
                                                                         <input type="text" class="form-control" placeholder="{{ 'lang.storefront.form.address.extra.placeholder'|t }}" name="delivery_address_extra" id="delivery_address_extra" value="{{ user.delivery.address_extra }}" autocomplete="shipping address-line2">
                                                                     </div>
@@ -286,14 +286,14 @@ Description: Order data form page
                                             {% endif %}
                                             <div class="{% if not cart.is_digital and not user.billing.same_as_delivery is same as(false) %}d-none{% endif %} billing-info margin-top">
                                                 <div class="row">
-                                                    <div class="col-sm-8 margin-bottom-sm">
+                                                    <div class="col-sm-6 col-xl-12 margin-bottom-sm">
                                                         <div class="form-group">
                                                             <label for="billing_name">{{ 'lang.storefront.form.name.label'|t }} <small class="text-light-gray normal">(*)</small></label>
                                                             <input type="text" name="billing_name" id="billing_name" autocomplete="billing name" class="form-control" value="{{ user.billing.name }}">
                                                         </div>
                                                     </div>
                                                     {% if store.settings.cart.field_billing_phone != 'hidden' %}
-                                                        <div class="col-sm-4 margin-bottom-sm">
+                                                        <div class="col-sm-6 col-xl-12 margin-bottom-sm">
                                                             <div class="form-group">
                                                                 <label for="billing_phone">{{ 'lang.storefront.form.phone.label'|t }} {{ store.settings.cart.field_billing_phone == 'required' ? '<small class="text-light-gray normal">(*)</small>' }}</label>
                                                                 <input type="tel" name="billing_phone" id="billing_phone" autocomplete="billing tel" class="form-control intl-validate" value="{{ user.billing.phone }}" placeholder="{{ store.settings.cart.field_billing_phone == 'optional' ? 'lang.storefront.form.optional.placeholder'|t }}">
@@ -307,10 +307,10 @@ Description: Order data form page
                                                         <div class="form-group">
                                                             <label for="billing_address">{{ 'lang.storefront.form.address.label'|t }} <small class="text-light-gray normal">(*)</small></label>
                                                             <div class="row">
-                                                                <div class="col-sm-8 margin-bottom-sm">
+                                                                <div class="col-sm-8 col-xl-12 margin-bottom-sm">
                                                                     <input type="text" id="billing_address" autocomplete="billing address-line1" class="form-control" placeholder="{{ 'lang.storefront.form.address.label'|t }}" name="billing_address" value="{{ user.billing.address }}" data-places="route">
                                                                 </div>
-                                                                <div class="col-sm-4 margin-bottom-sm">
+                                                                <div class="col-sm-4 col-xl-12 margin-bottom-sm">
                                                                     <label for="billing_address_extra" class="sr-only">{{ 'lang.storefront.form.address.extra.label'|t }}</label>
                                                                     <input type="text" class="form-control" placeholder="{{ 'lang.storefront.form.address.extra.placeholder'|t }}" name="billing_address_extra" id="billing_address_extra" autocomplete="billing address-line2" value="{{ user.billing.address_extra }}">
                                                                 </div>

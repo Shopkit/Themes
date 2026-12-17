@@ -6459,7 +6459,8 @@ body.has-google-translate {
 .padding-right-lg { padding-right: @padding*2; }
 
 .text-default { color: @text-color; }
-.text-primary { color: var(--basecolor); }
+// Bootstrap 4 sets .text-primary with !important
+.text-primary { color: var(--basecolor) !important; }
 .text-success { color: @brand-success; }
 .text-info { color: @brand-info; }
 .text-warning { color: @brand-warning; }

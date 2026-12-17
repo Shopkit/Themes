@@ -604,6 +604,7 @@ $(document).ready(function() {
 
     //Event on change
     $(document).on('change', 'select.select-product-options', function() {
+        $(this).addClass('product-option-changed');
         product_options(product);
     });
 
@@ -916,7 +917,7 @@ function product_options(product, onload) {
         var default_option = product_default_option(product);
 
         $('select.select-product-options').each(function(i) {
-            if (onload == true) {
+            if (onload == true && !$('select.select-product-options.product-option-changed').length) {
                 $('option[value="' + default_option[i] + '"]', this).prop('selected', true);
             }
             $('select').niceSelect('update');
