@@ -6,11 +6,11 @@ Description: Product Page
 	{% if user.is_logged_in %}
 		{% if not product.wishlist.status %}
 			<div class="wishlist">
-				<a href="{{ product.wishlist.add_url }}">{{ icons('heart', 'fa-lg') }}</a>
+				<a href="{{ product.wishlist.add_url }}">{{ icons('heart', 'fa-lg') }} {{ 'lang.storefront.product.wishlist.add'|t }} </a>
 			</div>
 		{% else %}
 			<div class="wishlist added">
-				<a href="{{ product.wishlist.remove_url }}">{{ icons('heart', 'fa-lg') }}</a>
+				<a href="{{ product.wishlist.remove_url }}">{{ icons('heart', 'fa-lg') }} {{ 'lang.storefront.product.wishlist.remove'|t }} </a>
 			</div>
 		{% endif %}
 	{% endif %}

@@ -1278,24 +1278,39 @@ header {
 		display: inline-block;
 		vertical-align: middle;
 		margin-left: 10px;
+		
 		a {
-			color: inherit;
+			color: var(--secondarycolor);
+			text-decoration: none;
+		}
 
-			&:hover {
-				.opacity(0.75);
+		i,
+		svg {
+			color: var(--secondarycolor);
+			.transition(opacity 0.4s ease-in-out);
+		}
+
+		&:not(.added) {
+			i,
+			svg, a {
+				.opacity(0.7);
 			}
 		}
 
 		&.added {
-            svg {
-                fill: var(--basecolor);
-            }
-            i.fa, svg.svg-inline--fa {
-                color: var(--basecolor);
-            }
-        }
-	}
+			i,
+			svg, a {
+				.opacity(1);
+			}
+		}
 
+		&:hover {
+			i,
+			svg {
+				.opacity(0.75);
+			}
+		}
+	}
 	.product-not-vendible {
 		h4 {
 			float: left;

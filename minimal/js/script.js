@@ -392,11 +392,27 @@ $(document).ready(function() {
         }
     }, '.product.has-video, .category.has-video, .brand.has-video');
 
-	if (Modernizr.mq('(max-width:767px)')) {
-        $('body.page-cart form .table-cart-products').remove();
-    } else {
-        $('body.page-cart form .mobile-cart').remove();
+    var cart_mobile_query = window.matchMedia('(max-width: 767px)');
+
+    function update_cart_view(is_mobile) {
+        var $desktop = $('body.page-cart form .table-cart-products');
+        var $mobile = $('body.page-cart form .mobile-cart');
+        var $from = is_mobile ? $desktop : $mobile;
+        var $to = is_mobile ? $mobile : $desktop;
+
+        $from.find('.input-qtd').each(function(index) {
+            $to.find('.input-qtd').eq(index).val($(this).val());
+        });
+
+        $desktop.toggle(!is_mobile).find('.input-qtd').prop('disabled', is_mobile);
+        $mobile.toggle(is_mobile).find('.input-qtd').prop('disabled', !is_mobile);
     }
+
+    update_cart_view(cart_mobile_query.matches);
+
+    cart_mobile_query.addEventListener('change', function(event) {
+        update_cart_view(event.matches);
+    });
 
 	/*--
         Product Quantity
@@ -425,6 +441,10 @@ $(document).ready(function() {
         form_button.trigger('click');
     });
 });
+
+// disable mobile cart product input
+$('.mobile-cart .input-qtd').attr('readonly', 'readonly');
+
 
 $(window).load(function() {
 

@@ -643,228 +643,326 @@ Description: This is the base layout. It's included in every page with this code
 		{% endif %}
 	{% endif %}
 
-	{# Events #}
-	{% if events.wishlist %}
-		<div class="modal hide fade modal-alert" aria-modal="true">
-			<div class="modal-header">
-				<button type="button" class="close" data-dismiss="modal">×</button>
-				<h3>{{ 'lang.storefront.layout.wishlist.title'|t }}</h3>
-			</div>
-			<div class="modal-body">
-				{% if events.wishlist.added %}
-					<h5 class="text-normal">{{ 'lang.storefront.layout.events.wishlist.added'|t }}</h5>
-				{% elseif events.wishlist.removed %}
-					<h5 class="text-normal">{{ 'lang.storefront.layout.events.wishlist.removed'|t }}</h5>
-				{% endif %}
-			</div>
-			<div class="modal-footer">
-				<a href="#" class="btn btn-default {{ store.theme_options.button_default_shadow }}" data-dismiss="modal">{{ 'lang.storefront.layout.button.close'|t }}</a>
-			</div>
-		</div>
-	{% endif %}
 
-	{% if events.cart %}
-		<div class="modal hide fade modal-alert" aria-modal="true">
-			<div class="modal-header">
-				<button type="button" class="close" data-dismiss="modal">×</button>
-				<h3>{{ 'lang.storefront.cart.title'|t }}</h3>
-			</div>
-			<div class="modal-body">
-				{% set button_label = 'lang.storefront.layout.button.close'|t %}
+        {# Events #}
+        {% if events.wishlist %}
+            <div class="modal fade" id="wishlist-modal" tabindex="-1" role="dialog" aria-labelledby="wishlist-modalLabel" aria-modal="true">
+                <div class="modal-dialog" role="document">
+                    <div class="modal-content">
+                        <div class="modal-body">
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                            <div class="text-center">
+                                {% if events.wishlist.added %}
+                                    {{ icons('heart', 'fa-4x') }}
+                                    <h3>{{ 'lang.storefront.layout.events.wishlist.added'|t }}</h3>
+                                {% elseif events.wishlist.removed %}
+                                    {{ icons('heart', 'fa-4x') }}
+                                    <h3>{{ 'lang.storefront.layout.events.wishlist.removed'|t }}</h3>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-default {{ store.theme_options.button_default_shadow }}" data-dismiss="modal">{{ 'lang.storefront.layout.button.keep_buying'|t }}</button>
+                            <a href="{{ site_url('account/wishlist') }}" class="btn btn-primary {{ store.theme_options.button_primary_shadow }}">{{ 'lang.storefront.layout.button.wishlist.see'|t }}</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <script>
+                $(document).ready(function(){
+                    $('#wishlist-modal').modal('show');
+                });
+            </script>
+        {% endif %}
 
-				{% if events.cart.stock_qty or events.cart.stock_sold_single or events.cart.no_stock or events.cart.min_quantity or events.cart.max_quantity %}
+        {% if events.cart %}
+            <div class="modal fade" id="cart-modal" tabindex="-1" role="dialog" aria-labelledby="cart-modalLabel" aria-modal="true">
+                <div class="modal-dialog" role="document">
+                    <div class="modal-content">
 
-					{% if events.cart.stock_qty %}
-						<h5 class="text-normal">{{ 'lang.storefront.layout.events.cart.not_enough_stock'|t }}</h5>
-					{% endif %}
+                        <div class="modal-body">
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
 
-					{% if events.cart.stock_sold_single %}
-						<h5 class="text-normal">{{ 'lang.storefront.layout.events.cart.stock_sold_single'|t }} <strong>{{ events.cart.stock_sold_single }}</strong></h5>
-					{% endif %}
+                            <div class="text-center">
 
-					{% if events.cart.no_stock %}
-						<h5 class="text-normal">{{ 'lang.storefront.layout.events.cart.products_without_stock'|t }}</h5>
-					{% endif %}
+                                {% if events.cart.stock_qty or events.cart.stock_sold_single or events.cart.no_stock or events.cart.min_quantity or events.cart.max_quantity %}
 
-					{% if events.cart.min_quantity %}
-						<h5 class="text-normal"><strong>{{ events.cart.min_quantity }}</strong>: {{ 'lang.storefront.layout.events.cart.min_quantity'|t|format(events.cart.min_quantity_value) }}</h5>
-					{% endif %}
+                                    {% if events.cart.stock_qty %}
+                                        {{ icons('ban', 'fa-4x') }}
+                                        <h3>{{ 'lang.storefront.layout.events.cart.not_enough_stock'|t }}</h3>
+                                    {% endif %}
+                                    {% if events.cart.stock_sold_single %}
+                                        {{ icons('ban', 'fa-4x') }}
+                                        <h4 class="text-muted">{{ 'lang.storefront.layout.events.cart.stock_sold_single'|t }} <strong>{{ events.cart.stock_sold_single }}</strong></h4>
+                                    {% endif %}
+                                    {% if events.cart.no_stock %}
+                                        {{ icons('ban', 'fa-4x') }}
+                                        <h3>{{ 'lang.storefront.layout.events.cart.products_without_stock'|t }}</h3>
+                                    {% endif %}
+                                    {% if events.cart.min_quantity %}
+                                        {{ icons('ban', 'fa-4x') }}
+                                        <h4 class="text-muted"><strong>{{ events.cart.min_quantity }}</strong>: {{ 'lang.storefront.layout.events.cart.min_quantity'|t|format(events.cart.min_quantity_value) }}</h4>
+                                    {% endif %}
+                                    {% if events.cart.max_quantity %}
+                                        {{ icons('ban', 'fa-4x') }}
+                                        <h4 class="text-muted"><strong>{{ events.cart.max_quantity }}</strong>: {{ 'lang.storefront.layout.events.cart.max_quantity'|t|format(events.cart.max_quantity_value) }}</h4>
+                                    {% endif %}
 
-					{% if events.cart.max_quantity %}
-						<h5 class="text-normal"><strong>{{ events.cart.max_quantity }}</strong>: {{ 'lang.storefront.layout.events.cart.max_quantity'|t|format(events.cart.max_quantity_value) }}</h5>
-					{% endif %}
+                                {% else %}
 
-				{% else %}
+                                    {% if events.cart.added %}
+                                        {{ icons('check', 'fa-4x') }}
+                                        <h3>{{ 'lang.storefront.layout.events.cart.added'|t }}</h3>
+                                    {% elseif events.cart.error %}
+                                        {{ icons('times', 'fa-4x') }}
+                                        <h3>{{ 'lang.storefront.layout.events.cart.error'|t }}</h3>
+                                    {% elseif events.cart.updated %}
+                                        {{ icons('sync', 'fa-4x') }}
+                                        <h3>{{ 'lang.storefront.layout.events.cart.updated'|t }}</h3>
+                                    {% elseif events.cart.session_updated_items or events.cart.session_not_updated_items or events.cart.session_updated %}
+                                        {{ icons('sync', 'fa-4x') }}
+                                        <h3>{{ 'lang.storefront.layout.events.cart.updated'|t }}</h3>
 
-					{% if events.cart.added %}
-						<h5 class="text-normal">{{ 'lang.storefront.layout.events.cart.added'|t }}</h5>
-						{% set button_label = 'lang.storefront.layout.button.keep_buying'|t %}
-					{% elseif events.cart.error %}
-						<h5 class="text-normal">{{ 'lang.storefront.layout.events.cart.error'|t }}.</h5>
-						{% set button_label = 'lang.storefront.layout.button.keep_buying'|t %}
-					{% elseif events.cart.updated %}
-						<h5 class="text-normal">{{ 'lang.storefront.layout.events.cart.updated'|t }}</h5>
-					{% elseif events.cart.session_updated_items or events.cart.session_not_updated_items or events.cart.session_updated %}
-						<h5 class="text-normal">{{ 'lang.storefront.layout.events.cart.updated'|t }}</h5>
-						{% if events.cart.session_updated_items %}
-							<h5><strong>{{ 'lang.storefront.layout.events.cart.updated_items'|t }}</strong></h5>
-							<ul>
-								{% for product in events.cart.session_updated_items %}
-									<li><strong>{{ product.qty }}x</strong> - {{ product.title }}</li>
-								{% endfor %}
-							</ul>
-						{% endif %}
-						{% if events.cart.session_not_updated_items %}
-							<h5><strong>{{ 'lang.storefront.layout.events.cart.not_updated_items'|t }}</strong></h5>
-							<ul>
-								{% for product in events.cart.session_not_updated_items %}
-									<li><strong>{{ product.qty }}x</strong> - {{ product.title }}</li>
-								{% endfor %}
-							</ul>
-						{% endif %}
-					{% elseif events.cart.deleted %}
-						<h5 class="text-normal">{{ 'lang.storefront.layout.events.cart.deleted'|t }}.</h5>
-					{% endif %}
+                                        {% if events.cart.session_updated_items %}
+                                            <h4 class="text-left margin-top">{{ 'lang.storefront.layout.events.cart.updated_items'|t }}</h4>
+                                            <ul class="text-left">
+                                                {% for product in events.cart.session_updated_items %}
+                                                    <li><strong>{{ product.qty }}x</strong> - {{ product.title }}</li>
+                                                {% endfor %}
+                                            </ul>
+                                        {% endif %}
+                                        {% if events.cart.session_not_updated_items %}
+                                            <h4 class="text-left margin-top">{{ 'lang.storefront.layout.events.cart.not_updated_items'|t }}</h4>
+                                            <ul class="text-left">
+                                                {% for product in events.cart.session_not_updated_items %}
+                                                    <li><strong>{{ product.qty }}x</strong> - {{ product.title }}</li>
+                                                {% endfor %}
+                                            </ul>
+                                        {% endif %}
+                                    {% elseif events.cart.deleted %}
+                                        {{ icons('trash', 'fa-4x') }}
+                                        <h3>{{ 'lang.storefront.layout.events.cart.deleted'|t }}</h3>
+                                    {% endif %}
 
-				{% endif %}
-			</div>
-			<div class="modal-footer">
-				<a href="#" class="btn btn-default {{ store.theme_options.button_default_shadow }}" data-dismiss="modal">{{ button_label }}</a>
-				{% if events.cart.added %}
-					<a class="btn btn-primary {{ store.theme_options.button_primary_shadow }}" href="{{ site_url('cart') }}">{{ icons('shopping-cart') }} {{ 'lang.storefront.layout.button.see_cart'|t }}</a>
-				{% endif %}
-			</div>
-		</div>
-	{% endif %}
+                                {% endif %}
 
-	{% if events.unsubscribe %}
-		<div class="modal hide fade modal-alert" aria-modal="true">
-			<div class="modal-header">
-				<button type="button" class="close" data-dismiss="modal">×</button>
-				<h3>{{ 'lang.storefront.layout.events.unsubscribe_title'|t }}</h3>
-			</div>
-			<div class="modal-body">
-				<div class="text-center">
-					{{ icons('envelope', 'fa-3x text-light-gray') }}
-					<h5 class="text-normal">{{ 'lang.storefront.layout.events.unsubscribe_text'|t }}</h5>
-				</div>
-			</div>
-			<div class="modal-footer">
-				<a href="#" class="btn btn-default {{ store.theme_options.button_default_shadow }}" data-dismiss="modal">{{ 'lang.storefront.layout.button.close'|t }}</a>
-			</div>
-		</div>
-	{% endif %}
+                            </div>
+                        </div>
 
-	{% if events.payment_status %}
-		<div class="modal hide fade modal-alert" aria-modal="true">
-			<div class="modal-header">
-				<button type="button" class="close" data-dismiss="modal">×</button>
-				<h3>{{ 'lang.storefront.order.payment.title'|t }}</h3>
-			</div>
-			<div class="modal-body">
-				<div class="text-center">
-					{% if events.payment_status.success is same as (true) %}
-						{{ icons('check', 'fa-3x text-success') }}
-					{% elseif events.payment_status.success is same as (false) %}
-						{{ icons('times', 'fa-3x text-light-gray') }}
-					{% else %}
-						{{ icons('check', 'fa-3x text-light-gray') }}
-					{% endif %}
+                        <div class="modal-footer">
+                            {% if events.cart.added or events.cart.session_updated_items or events.cart.session_not_updated_items %}
+                                <button type="button" class="btn btn-default {{ store.theme_options.button_default_shadow }}" data-dismiss="modal">{{ 'lang.storefront.layout.button.keep_buying'|t }}</button>
+                                <a href="{{ site_url('cart') }}" class="btn btn-primary {{ store.theme_options.button_primary_shadow }}">{{ 'lang.storefront.layout.button.see_cart'|t }}</a>
+                            {% else %}
+                                <button type="button" class="btn btn-default {{ store.theme_options.button_default_shadow }}" data-dismiss="modal">{{ 'lang.storefront.layout.button.close'|t }}</button>
+                            {% endif %}
+                        </div>
 
-					<h5 class="text-normal">{{ events.payment_status.message }}</h5>
-				</div>
-			</div>
-			<div class="modal-footer">
-				<a href="#" class="btn btn-default {{ store.theme_options.button_default_shadow }}" data-dismiss="modal">{{ 'lang.storefront.layout.button.close'|t }}</a>
-			</div>
-		</div>
-	{% endif %}
+                    </div>
+                </div>
+            </div>
 
-	{% if events.contact_form_success or events.contact_form_errors %}
-		<div class="modal hide fade modal-alert" aria-modal="true">
-			<div class="modal-header">
-				<button type="button" class="close" data-dismiss="modal">×</button>
-				<h3>{{ 'lang.storefront.contact.contact_form.title'|t }}</h3>
-			</div>
-			<div class="modal-body">
-				{% if events.contact_form_success %}
-					<h5 class="text-normal">{{ 'lang.storefront.layout.events.contact_form_success.title'|t }} {{ 'lang.storefront.layout.events.contact_form_success.text'|t }}</h5>
-				{% endif %}
+            <script>
+                $(document).ready(function(){
+                    $('#cart-modal').modal('show');
+                });
+            </script>
+        {% endif %}
 
-				{% if events.contact_form_errors %}
-					<h5>{{ 'lang.storefront.layout.events.contact_form_error'|t }}</h5>
-					<p>{{ events.contact_form_errors }}</p>
-				{% endif %}
-			</div>
-			<div class="modal-footer">
-				<a href="#" class="btn btn-default {{ store.theme_options.button_default_shadow }}" data-dismiss="modal">{{ 'lang.storefront.layout.button.close'|t }}</a>
-			</div>
-		</div>
-	{% endif %}
+        {% if events.unsubscribe %}
+            <div class="modal fade" id="unsubscribe-modal" tabindex="-1" role="dialog" aria-labelledby="unsubscribe-modalLabel" aria-modal="true">
+                <div class="modal-dialog" role="document">
+                    <div class="modal-content">
+                        <div class="modal-body">
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                            <div class="text-center">
+                                {{ icons('envelope', 'fa-4x') }}
 
-	{% if events.return_form_success %}
-		<div class="modal hide fade modal-alert" aria-modal="true">
-			<div class="modal-header">
-				<button type="button" class="close" data-dismiss="modal">×</button>
-				<h3>{{ 'lang.storefront.account.orders.order_detail.return.title'|t }}</h3>
-			</div>
-			<div class="modal-body">
-				{% if events.return_form_success %}
-					<h5>{{ 'lang.storefront.layout.events.return_form_success.title'|t }}</h5>
-					<p>{{ 'lang.storefront.layout.events.return_form_success.text'|t }}</p>
-				{% endif %}
-			</div>
-			<div class="modal-footer">
-				<a href="#" class="btn btn-default {{ store.theme_options.button_default_shadow }}" data-dismiss="modal">{{ 'lang.storefront.layout.button.close'|t }}</a>
-			</div>
-		</div>
-	{% endif %}
+                                <h3>{{ 'lang.storefront.layout.events.unsubscribe_title'|t }}</h3>
+                                <p>{{ 'lang.storefront.layout.events.unsubscribe_text'|t }}</p>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-default {{ store.theme_options.button_default_shadow }}" data-dismiss="modal">{{ 'lang.storefront.layout.button.close'|t }}</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
-	{% if events.contact_form_success or events.contact_form_errors %}
-		<div class="modal hide fade modal-alert" aria-modal="true">
-			<div class="modal-header">
-				<button type="button" class="close" data-dismiss="modal">×</button>
-				<h3>{{ 'lang.storefront.account.orders.order_detail.return.title'|t }}</h3>
-			</div>
-			<div class="modal-body">
-				{% if events.return_cancel_success %}
-					<h5 class="text-normal">{{ 'lang.storefront.layout.events.return_cancel_success'|t }}</h5>
-				{% endif %}
+            <script>
+                $(document).ready(function(){
+                    $('#unsubscribe-modal').modal('show');
+                });
+            </script>
+        {% endif %}
 
-				{% if events.return_cancel_errors %}
-					<h5 class="text-normal">{{ 'lang.storefront.layout.events.return_cancel_errors'|t }}</h5>
-				{% endif %}
-			</div>
-			<div class="modal-footer">
-				<a href="#" class="btn btn-default {{ store.theme_options.button_default_shadow }}" data-dismiss="modal">{{ 'lang.storefront.layout.button.close'|t }}</a>
-			</div>
-		</div>
-	{% endif %}
+        {% if events.payment_status %}
+            <div class="modal fade" id="payment-modal" tabindex="-1" role="dialog" aria-labelledby="payment-modalLabel" aria-modal="true">
+                <div class="modal-dialog" role="document">
+                    <div class="modal-content">
 
-	<div class="modal hide fade" id="user-geolocation-modal" role="dialog" aria-labelledby="user-geolocation-modalLabel" aria-modal="true">
-		<div class="modal-dialog" role="document">
-			<div class="modal-content">
-				{{ form_open(site_url('user_location'), { 'method' : 'post', 'class' : 'no-margin'}) }}
-					<div class="modal-header">
-						<button type="button" class="close" data-dismiss="modal"><span aria-hidden="true">&times;</span><span class="sr-only">{{ 'lang.storefront.layout.button.close'|t }}</span></button>
-						<h2 class="user-geolocation-modal-choose-country-region h3">{{ 'lang.storefront.layout.modals.geolocation.choose_country'|t }}</h2>
-					</div>
-					<div class="modal-body">
-						<p><span class="flag-icon user-geolocation-modal-flag"></span> <span class="user-geolocation-modal-flag-ask-country">{{ 'lang.storefront.layout.modals.geolocation.ask_country'|t }}</span></p>
-						<select name="user-geolocation-modal-select-country" id="user-geolocation-modal-select-country" class="form-control" aria-label="{{ 'lang.storefront.form.country.select.default'|t }}">
-							{% for key, country in countries %}
-								<option value="{{ key }}">{{ country }}</option>
-							{% endfor %}
-						</select>
-					</div>
-					<div class="modal-footer">
-						<button type="button" class="btn btn-default {{ store.theme_options.button_default_shadow }} user-geolocation-modal-cancel" data-dismiss="modal">{{ 'lang.storefront.layout.button.cancel'|t }}</button>
-						<button type="submit" class="btn btn-primary {{ store.theme_options.button_primary_shadow }} user-geolocation-modal-change-country-region">{{ 'lang.storefront.layout.modals.geolocation.button.change_country'|t }}</button>
-					</div>
-				{{ form_close() }}
-			</div>
-		</div>
-	</div>
+                        <div class="modal-body">
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+
+                            <div class="text-center">
+                                {% if events.payment_status.success is same as (true) %}
+                                    {{ icons('check', 'fa-4x') }}
+                                {% elseif events.payment_status.success is same as (false) %}
+                                    {{ icons('times', 'fa-4x') }}
+                                {% else %}
+                                    {{ icons('check', 'fa-4x') }}
+                                {% endif %}
+
+                                <h3>{{ events.payment_status.message }}</h3>
+                            </div>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-default {{ store.theme_options.button_default_shadow }}" data-dismiss="modal">{{ 'lang.storefront.layout.button.close'|t }}</button>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <script>
+                $(document).ready(function(){
+                    $('#payment-modal').modal('show');
+                });
+            </script>
+        {% endif %}
+
+        {% if events.contact_form_success or events.contact_form_errors %}
+            <div class="modal fade" id="contact-modal" tabindex="-1" role="dialog" aria-labelledby="contact-modalLabel" aria-modal="true">
+                <div class="modal-dialog" role="document">
+                    <div class="modal-content">
+
+                        <div class="modal-body">
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+
+                            <div class="text-center">
+                                {% if events.contact_form_success %}
+                                    {{ icons('envelope', 'fa-4x') }}
+                                    <h3>{{ 'lang.storefront.layout.events.contact_form_success.title'|t }}</h3>
+                                    <p>{{ 'lang.storefront.layout.events.contact_form_success.text'|t }}</p>
+                                {% endif %}
+
+                                {% if events.contact_form_errors %}
+                                    {{ icons('envelope', 'fa-4x') }}
+                                    <h3>{{ 'lang.storefront.layout.events.contact_form_error'|t }}</h3>
+                                    <p>{{ events.contact_form_errors }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-default {{ store.theme_options.button_default_shadow }}" data-dismiss="modal">{{ 'lang.storefront.layout.button.close'|t }}</button>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <script>
+                $(document).ready(function(){
+                    $('#contact-modal').modal('show');
+                });
+            </script>
+        {% endif %}
+
+        {% if events.return_form_success %}
+            <div class="modal fade" id="return-events-modal" tabindex="-1" role="dialog" aria-labelledby="return-events-modalLabel" aria-modal="true">
+                <div class="modal-dialog" role="document">
+                    <div class="modal-content">
+
+                        <div class="modal-body">
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+
+                            <div class="text-center">
+                                {% if events.return_form_success %}
+                                    {{ icons('envelope', 'fa-4x') }}
+                                    <h3>{{ 'lang.storefront.layout.events.return_form_success.title'|t }}</h3>
+                                    <p>{{ 'lang.storefront.layout.events.return_form_success.text'|t }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-default {{ store.theme_options.button_default_shadow }}" data-dismiss="modal">{{ 'lang.storefront.layout.button.close'|t }}</button>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <script>
+                $(document).ready(function(){
+                    $('#return-events-modal').modal('show');
+                });
+            </script>
+        {% endif %}
+
+        {% if events.return_cancel_success or events.return_cancel_errors %}
+            <div class="modal fade" id="return-form-errors-modal" tabindex="-1" role="dialog" aria-labelledby="return-form-errors-modal-modalLabel" aria-modal="true">
+                <div class="modal-dialog" role="document">
+                    <div class="modal-content">
+
+                        <div class="modal-body">
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+
+                            <div class="text-center">
+                                {% if events.return_cancel_success %}
+                                    {{ icons('envelope', 'fa-4x') }}
+                                    <h3>{{ 'lang.storefront.layout.events.return_cancel_success'|t }}</h3>
+                                {% elseif events.return_cancel_errors %}
+                                    {{ icons('envelope', 'fa-4x') }}
+                                    <h3>{{ 'lang.storefront.layout.events.return_cancel_errors'|t }}</h3>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-default {{ store.theme_options.button_default_shadow }}" data-dismiss="modal">{{ 'lang.storefront.layout.button.close'|t }}</button>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <script>
+                $(document).ready(function(){
+                    $('#return-form-errors-modal').modal('show');
+                });
+            </script>
+        {% endif %}
+
+        <div class="modal fade" id="user-geolocation-modal" role="dialog" aria-labelledby="user-geolocation-modalLabel" aria-modal="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    {{ form_open(site_url('user_location'), { 'method' : 'post' }) }}
+                        <div class="modal-header">
+                            <button type="button" class="close" data-dismiss="modal"><span aria-hidden="true">&times;</span><span class="sr-only">{{ 'lang.storefront.layout.button.close'|t }}</span></button>
+                            <h3 class="user-geolocation-modal-choose-country-region">{{ 'lang.storefront.layout.modals.geolocation.choose_country'|t }}</h3>
+                        </div>
+                        <div class="modal-body">
+                            <p><span class="flag-icon user-geolocation-modal-flag"></span> <span class="user-geolocation-modal-flag-ask-country">{{ 'lang.storefront.layout.modals.geolocation.ask_country'|t }}</span></p>
+
+                            <select name="user-geolocation-modal-select-country" id="user-geolocation-modal-select-country" class="form-control" aria-label="{{ 'lang.storefront.form.country.select.default'|t }}">
+                                {% for key, country in countries %}
+                                    <option value="{{ key }}">{{ country }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-default {{ store.theme_options.button_default_shadow }} user-geolocation-modal-cancel" data-dismiss="modal">{{ 'lang.storefront.layout.button.cancel'|t }}</button>
+                            <button type="submit" class="btn btn-primary {{ store.theme_options.button_primary_shadow }} user-geolocation-modal-change-country-region">{{ 'lang.storefront.layout.modals.geolocation.button.change_country'|t }}</button>
+                        </div>
+                    {{ form_close() }}
+                </div>
+            </div>
+        </div>
+
+        {# End Events #}
 
 	<!--[if lt IE 8]>
 	<div class="modal hide fade modal-alert" aria-modal="true">

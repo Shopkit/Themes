@@ -2,8 +2,10 @@
 Description: User account page
 #}
 
-{% macro order_table_list(order_data) %}
+{% macro order_table_list(order_data, limit_rows = null) %}
 	{% if order_data %}
+		{% set orders_to_show = limit_rows ? order_data[:limit_rows] : order_data %}
+
 		<div class="table-responsive margin-top-sm">
 			<table class="table well-featured table-striped table-hover">
 				<thead>
@@ -17,7 +19,7 @@ Description: User account page
 					</tr>
 				</thead>
 				<tbody>
-					{% for order in order_data %}
+					{% for order in orders_to_show %}
 						<tr>
 							<td><a href="{{ site_url('account/orders?id=' ~ order.id)}}" style="text-decoration:underline" class="modal-order-detail"><strong>#{{ order.id }}</strong></a></td>
 							<td>{{ order.created_at|format_datetime('long', 'none') }}</td>
@@ -30,6 +32,11 @@ Description: User account page
 				</tbody>
 			</table>
 		</div>
+		{% if limit_rows and order_data|length > limit_rows %}
+			<div class="text-center margin-top-sm">
+				<a class="text-link h4" href="{{ site_url('account/orders') }}">{{ 'lang.storefront.account.order_data.view_all'|t }}</a>
+			</div>
+		{% endif %}
 	{% else %}
 		<p>{{ 'lang.storefront.account.order_data.no_orders'|t }}</p>
 	{% endif %}
@@ -82,7 +89,7 @@ Description: User account page
 				{% endif %}
 
 				<h3 class="margin-bottom-xs margin-top-0 text-muted-dark light">{{ 'lang.storefront.account.latest_orders'|t }}</h3>
-				{{ account_macros.order_table_list(user.orders[:5]) }}
+				{{ account_macros.order_table_list(user.orders, 5) }}
 
 				<h3 class="margin-bottom-xs margin-top text-muted-dark light">{{ 'lang.storefront.account.my_addresses'|t }}</h3>
 				<div class="row">

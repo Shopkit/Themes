@@ -178,7 +178,7 @@ Version: 1.0
                     {% endif %}
                 </div>
                 {% if store.settings.cart.users_registration != 'disabled' %}
-                    <div class="header-item d-none d-sm-none d-md-block">
+                    <div class="header-item ml-3 ml-md-0">
                         {% if user.is_logged_in %}
                             <div class="user-loggedin">
                                 <a href="{{ site_url('account') }}" class="link-account header-link text-truncate">
@@ -284,21 +284,6 @@ Version: 1.0
 
                     </div>
                 </div> <!-- end menu-container -->
-
-                {% if store.settings.cart.users_registration != 'disabled' %}
-                    <div class="menu-login">
-                        {% if user.is_logged_in %}
-                            <a href="{{ site_url('account') }}" class="btn btn-primary {{ store.theme_options.button_primary_shadow }} btn-block link-account text-truncate">
-                                {{ icons('user') }}
-                                <span class="user-name">{{ 'lang.storefront.layout.greetings'|t }} <strong>{{ user.name|first_word }}</strong></span>
-                            </a>
-                        {% else %}
-                            <a href="{{ site_url('signin') }}" class="btn btn-primary {{ store.theme_options.button_primary_shadow }} btn-block">
-                                {{ 'lang.storefront.login.signin.title'|t }}
-                            </a>
-                        {% endif %}
-                    </div> <!-- end menu social -->
-                {% endif %}
 
                 <div class="menu-social">
                     {% if store.facebook %}

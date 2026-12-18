@@ -16,6 +16,24 @@ Description: Product Page
     {% endif %}
 {% endmacro %}
 
+{% macro qty_limits_tag(device, min_qty, max_qty) %}
+    {% if min_qty or max_qty %}
+        {% set min_unit = min_qty == 1 ? 'lang.storefront.product.qty_unit_one'|t : 'lang.storefront.product.qty_unit'|t %}
+        {% set max_unit = max_qty == 1 ? 'lang.storefront.product.qty_unit_one'|t : 'lang.storefront.product.qty_unit'|t %}
+        {% set visibility_class = device == 'mobile' ? 'd-inline-flex d-md-none' : 'd-none d-md-flex' %}
+
+        <small class="text-muted help-block qty-limits {{ visibility_class  }} mt-2">
+            {% if min_qty and max_qty %}
+                {{ 'lang.storefront.product.qty_info_min_max'|t|format(min_qty, min_unit, max_qty, max_unit) }}
+            {% elseif min_qty %}
+                {{ 'lang.storefront.product.qty_info_min'|t|format(min_qty, min_unit) }}
+            {% elseif max_qty %}
+                {{ 'lang.storefront.product.qty_info_max'|t|format(max_qty, max_unit) }}
+            {% endif %}
+        </small>
+    {% endif %}
+{% endmacro %}
+
 {% import _self as product_macros %}
 {% import 'macros.tpl' as generic_macros %}
 
@@ -333,34 +351,24 @@ Description: Product Page
 
                             {% if product_is_vendible %}
                                 <div class="card-control data-product-info">
-                                    <div class="card-counter counter">
-                                        <button class="counter-btn counter-btn_minus" type="button" aria-label="{{ 'lang.storefront.cart.product.qty'|t }}">
-                                            {{ icons('angle-left') }}
-                                        </button>
-                                        <input class="counter-input" type="text" name="qtd" value="{{ (has_extra_options and not product.stock.min_quantity_enforce_extras) ? 1 : (effective_min_qty ?: 1) }}" data-min="{{ (has_extra_options and not product.stock.min_quantity_enforce_extras) ? 1 : (effective_min_qty ?: 1) }}" {% if effective_max_qty %} data-max="{{ effective_max_qty }}" {% endif %} size="3" aria-label="{{ 'lang.storefront.cart.product.qty'|t }}" {% if product.stock.stock_sold_single %} data-toggle="tooltip" data-placement="top" title="{{ 'lang.storefront.cart.product_limit.tooltip'|t }}" readonly {% endif %}>
-                                        <button class="counter-btn counter-btn_plus" type="button" aria-label="{{ 'lang.storefront.cart.product.qty'|t }}">
-                                            {{ icons('angle-right') }}
-                                        </button>
+                                    <div class="card-counter">
+                                        <div class="counter">
+                                            <button class="counter-btn counter-btn_minus" type="button" aria-label="{{ 'lang.storefront.cart.product.qty'|t }}">
+                                                {{ icons('angle-left') }}
+                                            </button>
+                                            <input class="counter-input" type="text" name="qtd" value="{{ (has_extra_options and not product.stock.min_quantity_enforce_extras) ? 1 : (effective_min_qty ?: 1) }}" data-min="{{ (has_extra_options and not product.stock.min_quantity_enforce_extras) ? 1 : (effective_min_qty ?: 1) }}" {% if effective_max_qty %} data-max="{{ effective_max_qty }}" {% endif %} size="3" aria-label="{{ 'lang.storefront.cart.product.qty'|t }}" {% if product.stock.stock_sold_single %} data-toggle="tooltip" data-placement="top" title="{{ 'lang.storefront.cart.product_limit.tooltip'|t }}" readonly {% endif %}>
+                                            <button class="counter-btn counter-btn_plus" type="button" aria-label="{{ 'lang.storefront.cart.product.qty'|t }}">
+                                                {{ icons('angle-right') }}
+                                            </button>
+                                        </div>
+                                        {{ product_macros.qty_limits_tag('mobile', effective_min_qty, effective_max_qty) }}
                                     </div>
-
                                     <button type="submit" class="card-btn btn btn-primary {{ store.theme_options.button_primary_shadow }}">{{ 'lang.storefront.layout.button.buy'|t }}</button>
 
                                     {{ product_macros.wishlist_block(product, store) }}
 
                                 </div>
-                                {% if effective_min_qty or effective_max_qty %}
-                                    {% set min_unit = effective_min_qty == 1 ? 'lang.storefront.product.qty_unit_one'|t : 'lang.storefront.product.qty_unit'|t %}
-                                    {% set max_unit = effective_max_qty == 1 ? 'lang.storefront.product.qty_unit_one'|t : 'lang.storefront.product.qty_unit'|t %}
-                                    <small class="text-muted help-block qty-limits">
-                                        {% if effective_min_qty and effective_max_qty %}
-                                            {{ 'lang.storefront.product.qty_info_min_max'|t|format(effective_min_qty, min_unit, effective_max_qty, max_unit) }}
-                                        {% elseif effective_min_qty %}
-                                            {{ 'lang.storefront.product.qty_info_min'|t|format(effective_min_qty, min_unit) }}
-                                        {% elseif effective_max_qty %}
-                                            {{ 'lang.storefront.product.qty_info_max'|t|format(effective_max_qty, max_unit) }}
-                                        {% endif %}
-                                    </small>
-                                {% endif %}
+                                {{ product_macros.qty_limits_tag('desktop', effective_min_qty, effective_max_qty) }}
 
                                 <div class="card-control data-product-on-request">
                                     <a href="{{ site_url("contact?p=") ~ 'lang.storefront.product.label'|t([product.title])|url_encode }}" class="card-btn btn btn-primary {{ store.theme_options.button_primary_shadow }} price-on-request">{{ icons('envelope') }}&nbsp;{{ 'lang.storefront.product.contact.button'|t }}</a>

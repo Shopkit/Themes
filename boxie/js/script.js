@@ -812,19 +812,38 @@ $(window).load(function() {
     });
 });
 
-if (Modernizr.mq('(max-width:767px)')) {
-    $('body.page-cart form .cart-col.d-md-block').remove();
-} else {
-    $('body.page-cart form .mobile-cart').remove();
+var cart_mobile_query = window.matchMedia('(max-width: 767px)');
+
+function update_cart_view(is_mobile) {
+    var $desktop = $('body.page-cart form .cart-col.d-md-block');
+    var $mobile = $('body.page-cart form .mobile-cart');
+    var $from = is_mobile ? $desktop : $mobile;
+    var $to = is_mobile ? $mobile : $desktop;
+
+    $from.find('.input-qtd').each(function(index) {
+        $to.find('.input-qtd').eq(index).val($(this).val());
+    });
+
+    $desktop.toggle(!is_mobile).find('.input-qtd').prop('disabled', is_mobile);
+    $mobile.toggle(is_mobile).find('.input-qtd').prop('disabled', !is_mobile);
 }
+
+update_cart_view(cart_mobile_query.matches);
+
+cart_mobile_query.addEventListener('change', function(event) {
+    update_cart_view(event.matches);
+    $('.counter .counter-btn_minus, .counter .counter-btn_plus').prop('disabled', false);
+});
 
 // counter
 (function () {
-    if (Modernizr.mq('(max-width:767px)')) {
-        $('.counter .counter-btn_minus, .counter .counter-btn_plus').on('click', function (e) {
-            e.preventDefault();
-            var $this = $(this);
+    $('.mobile-cart .input-qtd').attr('readonly', 'readonly');
 
+    $(document).on('click', '.counter .counter-btn_minus, .counter .counter-btn_plus', function (e) {
+        e.preventDefault();
+        var $this = $(this);
+
+        if (cart_mobile_query.matches) {
             if ($this.prop('disabled')) return;
             $this.prop('disabled', true);
 
@@ -849,47 +868,43 @@ if (Modernizr.mq('(max-width:767px)')) {
 
             var form_button = $this.parents('.mobile-cart').find('button[formaction*="cart/post/update"]');
             form_button.trigger('click');
-        });
-    } else {
-        var counters = $('.counter');
-        counters.each(function () {
-            var counter = $(this),
-                minus = counter.find('.counter-btn_minus'),
-                plus = counter.find('.counter-btn_plus'),
-                input = counter.find('.counter-input');
-
-            if (input.is('[readonly]')) {
-                return false;
-            }
+        } else {
+            var input = $this.siblings('.counter-input');
+            if (input.is('[readonly]')) return;
 
             var minQty = parseInt(input.attr('data-min') || input.attr('min'), 10) || 1;
             var maxQty = parseInt(input.attr('data-max') || input.attr('max'), 10);
+            var count;
 
-            minus.on('click', function () {
-                var count = parseInt(input.val()) - 1;
-                    count = count < minQty ? minQty : count;
-
-                input.val(count);
-            });
-            plus.on('click', function () {
-                var count = parseInt(input.val()) + 1;
-
+            if ($this.hasClass('counter-btn_minus')) {
+                count = parseInt(input.val()) - 1;
+                count = count < minQty ? minQty : count;
+            } else {
+                count = parseInt(input.val()) + 1;
                 if (!isNaN(maxQty) && count > maxQty) {
                     count = maxQty;
                 }
+            }
 
-                input.val(count);
-            });
-            input.blur(function () {
-                if (input.val() == "") {
-                    input.val(minQty);
-                }
-            });
-            input.bind("change keyup input click", function () {
-                input.val(input.val().replace(/[^\d]/g, ""));
-            });
-        });
-    }
+            input.val(count);
+        }
+    });
+
+    $(document).on('blur', '.counter .counter-input', function () {
+        var input = $(this);
+        if (cart_mobile_query.matches || input.is('[readonly]')) return;
+
+        if (input.val() == "") {
+            input.val(parseInt(input.attr('data-min') || input.attr('min'), 10) || 1);
+        }
+    });
+
+    $(document).on('change keyup input click', '.counter .counter-input', function () {
+        var input = $(this);
+        if (cart_mobile_query.matches || input.is('[readonly]')) return;
+
+        input.val(input.val().replace(/[^\d]/g, ""));
+    });
 })();
 
 function enable_shipping() {

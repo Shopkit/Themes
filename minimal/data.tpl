@@ -51,17 +51,17 @@ Description: Order data form page
 					{% if not user.is_logged_in %}
 						{% if store.settings.cart.users_registration == 'required' %}
 							<div class="well well-default {{ store.theme_options.well_default_shadow }}">
-								{{ 'lang.storefront.cart.data.users_registration.required'|t([site_url('signin')]) }}
+								{{ 'lang.storefront.cart.data.users_registration.required'|t([site_url('signin') ~ '?next=' ~ site_url('cart/data')|url_encode]) }}
 							</div>
 						{% else %}
 							{% if store.settings.rewards.signup and store.settings.rewards.message_login and cart.total_rewards_to_earn %}
 								<div class="callout callout-info">
 									<i class="icon margin-right-xxs">{{ icons('trophy') }}</i>
-									{{ store.settings.rewards.message_login|rewards_message(store.settings.rewards.signup_ratio) }} {{ 'lang.storefront.cart.data.users_registration.optional'|t([site_url('signin')]) }}
+									{{ store.settings.rewards.message_login|rewards_message(store.settings.rewards.signup_ratio) }} {{ 'lang.storefront.cart.data.users_registration.optional'|t([site_url('signin') ~ '?next=' ~ site_url('cart/data')|url_encode]) }}
 								</div>
 							{% elseif store.settings.cart.users_registration == 'optional' %}
 								<div class="well well-default {{ store.theme_options.well_default_shadow }}">
-									{{ 'lang.storefront.cart.data.users_registration.optional'|t([site_url('signin')]) }}
+									{{ 'lang.storefront.cart.data.users_registration.optional'|t([site_url('signin') ~ '?next=' ~ site_url('cart/data')|url_encode]) }}
 								</div>
 							{% endif %}
 						{% endif %}
