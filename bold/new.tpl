@@ -1,0 +1,104 @@
+{#
+Description: Last products page
+#}
+
+{% import 'macros.tpl' as generic_macros %}
+
+{% extends 'base.tpl' %}
+
+{% block content %}
+
+    {#  Setup order #}
+    {% set order_options = { 'position' : 'lang.storefront.layout.order_options.position'|t, 'title' : 'lang.storefront.layout.order_options.title'|t, 'newest' : 'lang.storefront.layout.order_options.newest'|t, 'sales' : 'lang.storefront.layout.order_options.sales'|t, 'price_asc' : 'lang.storefront.layout.order_options.price_asc'|t, 'price_desc' : 'lang.storefront.layout.order_options.price_desc'|t, 'stock_desc' : 'lang.storefront.layout.order_options.stock_desc'|t, 'stock_asc' : 'lang.storefront.layout.order_options.stock_asc'|t, 'rating' : 'lang.storefront.layout.order_options.rating'|t } %}
+    {% set query_order = get.order_by %}
+
+    {% if not get.order_by in order_options|keys %}
+        {% if not get %}
+            {% set get = [] %}
+        {% endif %}
+        {% set get = get|merge({'order_by': store.category_default_order|default('position')}) %}
+    {% endif %}
+
+    {% set custom_fields_param = '' %}
+
+    {% if get.filter_custom_fields %}
+        {% set custom_fields_param = 'custom_fields:' ~ get.filter_custom_fields|split('|')|join(' custom_fields:') %}
+    {% endif %}
+
+    {% set products = products("new order:#{get.order_by} limit:#{products_per_page_catalog} price:[#{get.filter_price_min},#{get.filter_price_max}] tag:#{get.filter_tags} brand:#{get.filter_brands} category:#{get.filter_categories} stock:#{get.filter_stock} promo:#{get.filter_promo} new:#{get.filter_new} rating:#{get.filter_rating} #{custom_fields_param}") %}
+    {% set products_default = products("new order:#{get.order_by} limit:#{products_per_page_catalog}") %}
+
+    <div class="{{ layout_container }}">
+
+        <div class="row">
+            <div class="col-md-3 {{ show_filters }}">
+                {% if products_default %}
+                    {{ generic_macros.filters_list(null, null, null, 'new', get) }}
+                {% endif %}
+
+                {% set popular_products = products("new order:sales limit:3 paginate:false") %}
+
+                {% if popular_products|length == 3 %}
+                    <div class="block-popular margin-bottom hidden-xs">
+                        <h2 class="block-title block-title-sm"><span>{{ 'lang.storefront.layout.order_options.sales'|t }}</span></h2>
+                        {% for popular_product in popular_products %}
+                            {{ generic_macros.product_list_media(popular_product) }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="col-md-{{ show_filters == 'show' ? '9' : '12' }}">
+                <h1 class="title margin-top-0">{{ store.page.new.title }}</h1>
+
+                {% if products_default %}
+                    {{ generic_macros.order_by(get, order_options) }}
+                {% endif %}
+
+                <div class="clearfix"></div>
+
+                {% if store.page.new.content %}
+                    <div class="page-content margin-top-sm {{ not products ? 'page-height' }}">
+                        {{ store.page.new.content }}
+                    </div>
+                {% endif %}
+
+                <div class="products margin-top">
+                    <div class="row">
+                        {% if products %}
+                                {% for product in products %}
+                                    <div class="col-xs-{{ mobile_products_per_row }} col-sm-6 col-md-4 col-lg-{{ 12 / products_per_row }}">
+                                        {{ generic_macros.product_list(product) }}
+                                    </div>
+                                    {% if loop.index0 % products_per_row == (products_per_row - 1) %}
+                                        <div class="clearfix visible-lg"></div>
+                                    {% endif %}
+                                    {% if loop.index0 % 3 == 2 %}
+                                        <div class="clearfix visible-md"></div>
+                                    {% endif %}
+                                    {% if loop.index0 % 2 == 1 %}
+									    <div class="clearfix visible-sm"></div>
+                                    {% endif %}
+                                    {% if mobile_products_per_row == '6' and (loop.index % 2 == 0) %}
+                                        <div class="clearfix visible-xs"></div>
+                                    {% endif %}
+                                {% endfor %}
+                        </div>
+
+                        <div class="row">
+                            <nav class="text-center">
+                                {{ pagination("new limit:#{products_per_page_catalog} price:[#{get.filter_price_min},#{get.filter_price_max}] tag:#{get.filter_tags} brand:#{get.filter_brands} category:#{get.filter_categories} stock:#{get.filter_stock} promo:#{get.filter_promo} new:#{get.filter_new} rating:#{get.filter_rating} #{custom_fields_param}") }}
+                            </nav>
+                        {% else %}
+                            <div class="col-xs-12">
+                                <h4 class="margin-bottom-lg margin-top-0 text-muted-dark light">{{ 'lang.storefront.product_list.no_products'|t }}</h4>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+{% endblock %}
