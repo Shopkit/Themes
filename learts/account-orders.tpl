@@ -329,6 +329,7 @@ Description: Orders account page
                         </div>
 
                         <div class="row margin-bottom">
+                            {% if not user.order_detail.is_digital %}
                             <div class="col-sm-6">
                                 <h5 class="title margin-bottom-xs margin-top-sm">{{ 'lang.storefront.order.delivery.address'|t }}</h5>
                                 <address>
@@ -345,6 +346,7 @@ Description: Orders account page
                                 </address>
                             </div>
                             <div class="visible-xs margin-bottom"></div>
+                            {% endif %}
                             <div class="col-sm-6">
                                 <h5 class="title margin-bottom-xs margin-top-sm">{{ 'lang.storefront.order.billing.address'|t }}</h5>
                                 <address>

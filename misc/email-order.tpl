@@ -920,6 +920,7 @@
 																			<tr>
 																				<td width="50%">
 																	<![endif]-->
+																	{% if not order.is_digital %}
 																	<table bgcolor="#ffffff" width="290" align="left" border="0" cellpadding="0" cellspacing="0" class="column_table">
 																		<tr>
 																			<td class="column-table-cell fix-padding-bottom" valign="top" style="padding:30px 20px;">
@@ -941,7 +942,8 @@
 																		</td>
 																		<td width="50%">
 																	<![endif]-->
-																	<table bgcolor="#ffffff" width="290" align="right" border="0" cellpadding="0" cellspacing="0" class="column_table remove-table-height" style="border-left:1px solid #eee;height:100%;">
+																	{% endif %}
+																	<table bgcolor="#ffffff" width="290" align="{{ order.is_digital ? 'left' : 'right' }}" border="0" cellpadding="0" cellspacing="0" class="column_table remove-table-height" style="{{ order.is_digital ? '' : 'border-left:1px solid #eee;' }}height:100%;">{# codestyle:ignore inline-css — e-mail clients only apply inline CSS #}
 																		<tr>
 																			<td class="column-table-cell fix-padding-top" valign="top" style="padding:30px 20px;">
 																				<p style="margin:0 0 0 0;color:#666"><strong>{{ 'lang.storefront.order.billing.address'|t }}</strong></p>
